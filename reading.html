@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Worlds</title><link rel="manifest" href="reading.webmanifest"><meta name="theme-color" content="#f7c8da"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Reading Worlds"><link rel="apple-touch-icon" href="icons/reading-180.png"><link rel="icon" href="icons/reading-192.png">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600&family=Caveat:wght@600&family=Lora:wght@600&family=Space+Grotesk:wght@600&family=EB+Garamond:wght@600&family=Cormorant+Garamond:wght@600&family=Bitter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sweet, dreamy, playful — a girl's bookish dream journal
+   IDEA: a sky of floating islands, one per author, tied to a little reading-nook HQ
+   PICTURE: the island map itself; a blossom tree that fills with a flower per book
+   COLOUR and TYPE: pastel pink, lilac, baby blue, butter yellow; Fredoka titles, Nunito text
+   LAYOUT: header + tabs, then each tool full width; cards in fluid grids */
+:root{color-scheme:light;--bg:light-dark(#fff0f7,#22173a);--card:light-dark(#fffafd,#32224f);--ink:light-dark(#4a2650,#f8ecff);--soft:light-dark(#8a6a98,#cdb6e0);--line:light-dark(#ffd3e7,#4c3573);--pink:#ff9cc8;--pinkD:light-dark(#d4458b,#ffa6d2);--lilac:#cdb4f6;--blue:#bde0fe;--yellow:#fff1a8;--sky1:light-dark(#e6d9ff,#211b45);--sky2:light-dark(#ffd9ec,#2e2358);--sky3:light-dark(#fff2c6,#3a2b60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:var(--pink);color:#4a1035;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+:focus-visible{outline:3px solid #9b7bf0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(120deg,var(--sky2),var(--sky1) 55%,var(--sky3));padding-bottom:0}
+.top h1{font-size:clamp(32px,5vw,48px)}.top p{margin:6px 0 0;color:var(--soft);max-width:60ch}
+.hrow{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:color-mix(in srgb,var(--card) 75%,transparent);border-radius:14px;padding:8px 14px;line-height:1.2}.chip b{display:block;font:600 22px Fredoka,sans-serif}.chip span{font-size:13px;color:var(--soft)}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}nav a{flex:none;padding:12px 18px;border-radius:18px 18px 0 0;color:var(--ink);text-decoration:none;font-weight:800}nav a[aria-current]{background:var(--bg)}
+#note{display:none;margin:0 auto;max-width:1240px;padding:10px 16px;border-radius:12px;background:var(--yellow);color:#5b4500;font-size:14px}#note.on{display:block;margin-top:14px}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="hrow"><div><h1>Reading Worlds</h1><p>Every author you read becomes a world. Keep reading and the sky fills up.</p></div><div style="display:grid;gap:10px;justify-items:end"><div class="chips" id="chips"></div><button class="btn ghost sm" data-act="customize">Customize colors &amp; name</button></div></div>
+  <nav id="nav"><a href="#worlds">Worlds</a><a href="#garden">Garden &amp; streak</a><a href="#library">Library</a><a href="#tbr">TBR</a><a href="#discover">Discover</a><a href="#challenges">Challenges</a></nav>
+</div></header>
+<div id="note" role="status"></div>
+<div id="rem" class="rem" role="status" hidden></div>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.tools .sp{flex:1}
+.sky{position:relative;height:min(76vh,780px);overflow:auto;border-radius:28px;background:radial-gradient(ellipse at 30% 20%,var(--sky3),transparent 50%),radial-gradient(ellipse at 80% 70%,var(--sky2),transparent 55%),var(--sky1);cursor:grab;overscroll-behavior:contain}
+.sky.drag{cursor:grabbing}.sizer{position:relative}.map{position:absolute;left:0;top:0;transform-origin:0 0}
+.threads{position:absolute;inset:0;pointer-events:none}
+.isle{position:absolute;border:0;background:none;padding:0;cursor:pointer;transform:translate(-50%,-42%);animation:bob 6s ease-in-out infinite;animation-delay:var(--d);text-align:center;color:var(--ink)}
+.isle svg{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 14px rgba(120,80,170,.18))}
+.isle .lb{display:block;width:max-content;max-width:230px;margin:-6px auto 0;padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--card) 82%,transparent);font-size:13px;line-height:1.25}.isle .lb b{display:block;font:600 15px Fredoka,sans-serif}
+.isle:hover svg{filter:drop-shadow(0 18px 14px rgba(120,80,170,.3)) brightness(1.04)}.isle .new{display:inline-block;background:var(--pink);color:#4a1035;border-radius:8px;padding:0 6px;font-size:11px;font-weight:800;margin-left:4px}
+@keyframes bob{50%{translate:0 -8px}}
+.legend{color:var(--soft);font-size:14px;margin-top:10px}
+.spinemode #v-worlds p.legend{display:none}.shelfwall{display:none}.spinemode .shelfwall{display:block}.spinemode .sky,.spinemode [data-act=zoom]{display:none}#v-sub .shelfwall{display:block}
+.shelfwall{padding:22px 20px 8px;border-radius:12px;background:linear-gradient(180deg,#2a2520,#221e1a);box-shadow:inset 0 0 0 1px #3d352d,0 14px 34px rgba(0,0,0,.18)}
+.shelfhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:#efe7da;margin-bottom:14px;font-size:14px}.shelfhead select{margin-left:6px;border-radius:6px;padding:6px 10px;border:1px solid #5a4e42;background:#2f2924;color:#efe7da}
+.shelfrow{margin-bottom:22px}.sbooks{display:flex;align-items:flex-end;gap:4px;padding:0 10px;min-height:150px}.plank{height:14px;border-radius:2px;background:linear-gradient(180deg,#8a6240,#6b4a33);box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.spine{position:relative;flex:none;border:0;border-radius:3px 3px 1px 1px;cursor:pointer;padding:8px 0;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 18%,rgba(255,255,255,.08) 50%,transparent 70%,rgba(0,0,0,.2)),var(--sc);color:#f3e9d8;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.spine:hover,.spine:focus-visible{transform:translateY(-8px)}.spine.hit{transform:translateY(-12px);box-shadow:0 0 0 3px #d9b07a,0 10px 20px rgba(0,0,0,.4)}
+.spine .sn{writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1.1 Bitter,Georgia,serif;letter-spacing:.02em;max-height:calc(100% - 50px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spine .sb{display:block;width:100%;height:3px;background:#d9b07a;box-shadow:0 5px 0 -1px #d9b07a}.spine small{font-size:10px;opacity:.75;position:absolute;bottom:6px}
+.sky{display:grid}.sizer{margin:auto}.far .isle .lb{display:none}.isle.hit svg{filter:drop-shadow(0 0 18px #ff6fa5) drop-shadow(0 0 6px #fff)}.isle.hit .lb{background:#ff9cc8;color:#4a1035}
+.mapq{flex:1 1 220px;max-width:340px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:16px;min-height:44px}
+</style>
+<main>
+<section id="v-worlds" class="band" hidden><div class="wrap">
+  <div class="tools"><button class="btn" data-act="add-book">Add a finished book</button><button class="btn ghost" data-act="new-world">Make a world</button><input id="mapq" class="mapq" type="search" list="worldnames" placeholder="Find a world or author" aria-label="Find a world or author"><datalist id="worldnames"></datalist><span class="sp"></span>
+    <button class="btn ghost sm" data-act="zoom" data-z="-1" aria-label="Zoom out">−</button><button class="btn ghost sm" data-act="zoom" data-z="0">See all</button><button class="btn ghost sm" data-act="zoom" data-z="1" aria-label="Zoom in">+</button></div>
+  <div class="sky" id="sky"><div class="sizer" id="sizer"><div class="map" id="map"></div></div></div>
+  <div class="shelfwall" id="shelfwall"></div>
+  <p class="legend" id="msg-map" role="status"></p>
+  <p class="legend">Drag to explore. Zoom with + and −, double-click the sky, or pinch on a trackpad. Tap an island to step inside that author's world, with an island for each series and the places from the books. Islands grow as you read more by the same author, and a new one floats in the first time you finish a book by someone new.</p>
+</div></section>
+
+<style>
+.gard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}@media(max-width:860px){.gard{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(150,110,200,.08)}
+.card h2{font-size:26px}.card .sub{color:var(--soft);margin:4px 0 0}
+.treebox{background:linear-gradient(180deg,var(--sky1),var(--sky2));border-radius:20px;margin-top:14px;padding:10px}.treebox svg{display:block;width:100%;max-height:520px}
+.petal{animation:fall 9s linear infinite;animation-delay:calc(var(--i)*-1.8s)}@keyframes fall{0%{translate:0 0;opacity:0}10%{opacity:1}100%{translate:30px 330px;opacity:0}}
+.bar{height:14px;border-radius:9px;background:color-mix(in srgb,var(--lilac) 30%,transparent);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pink),var(--lilac))}
+.big{font:600 clamp(40px,6vw,56px)/1 Fredoka,sans-serif}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;text-align:center}.cal .wd{font-size:12px;color:var(--soft);font-weight:800}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;background:color-mix(in srgb,var(--lilac) 18%,transparent);cursor:pointer;font-weight:700;min-height:34px}.cal button.on{background:var(--pink);color:#4a1035}.cal button.today{box-shadow:inset 0 0 0 2px var(--pinkD)}.cal button:disabled{opacity:.35;cursor:default}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:150px;margin-top:16px}.months div{display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:12px;color:var(--soft)}
+.months i{display:block;border-radius:8px 8px 3px 3px;background:linear-gradient(0deg,var(--lilac),var(--pink));min-height:3px}.months i.goal{background:linear-gradient(0deg,#ffd166,var(--pink))}.months b{color:var(--ink);font-size:12px}
+.stack2{display:grid;gap:20px}
+</style>
+<section id="v-garden" class="band" hidden><div class="wrap gard">
+  <div class="card"><div class="row"><div><h2 id="tr-title">Your blossom tree</h2><p class="sub" id="tr-sub"></p></div></div><div class="bar" style="margin-top:12px"><i id="tr-bar"></i></div><div class="treebox" id="tree"></div><p class="sub">One flower for every book you finish. Five-star reads bloom as hearts.</p></div>
+  <div class="stack2">
+    <div class="card" id="streak"></div>
+    <div class="card" id="monthly"></div>
+  </div>
+</div></section>
+
+<style>
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.bk{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 1px 0 var(--line)}
+.cover{aspect-ratio:2/3;border-radius:6px 12px 12px 6px;padding:8px 6px;display:flex;align-items:end;font:600 11px/1.15 Fredoka,sans-serif;color:#3b2a5c;box-shadow:inset 5px 0 0 rgba(0,0,0,.08),0 6px 12px rgba(120,80,170,.15);overflow:hidden;word-break:break-word}
+.bk h3{font-size:17px}.bk .au{color:var(--soft);font-size:14px}.bk .meta{font-size:13px;color:var(--soft);margin-top:4px}
+.stars{display:flex;gap:0;margin-top:4px}.stars button{-webkit-appearance:none;appearance:none;border:0;background:none;padding:0 1px;font-size:22px;line-height:1;cursor:pointer;color:color-mix(in srgb,var(--lilac) 55%,transparent);min-width:26px;min-height:32px}.stars button.on{color:#ffbf3c}
+.linky{border:0;background:none;padding:0;color:var(--pinkD);font-weight:800;cursor:pointer;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.ctrl input,.ctrl select,.fld input,.fld select,.fld textarea{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:9px 12px;font-size:16px;min-height:44px}
+.ctrl input{flex:1 1 220px}
+</style>
+<section id="v-library" class="band" hidden><div class="wrap">
+  <div class="ctrl"><input id="q" type="search" placeholder="Search titles or authors" aria-label="Search library"><select id="sort" aria-label="Sort"><option value="recent">Recently finished</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option><option value="rating">Highest rated</option><option value="pages">Longest</option></select>
+  <select id="filt" aria-label="Filter"><option value="all">All books</option><option value="unrated">Not rated yet</option><option value="nodate">Missing dates</option><option value="5">5 stars</option><option value="fav">Favorites</option></select><button class="btn" data-act="add-book">Add book</button><button class="btn ghost" data-act="import">Import from Goodreads</button><button class="btn ghost" id="bk-save">Back up</button><button class="btn ghost" id="bk-load">Restore</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
+  <div id="bk-msg"></div>
+  <p class="sub" style="margin:0 0 6px;color:var(--soft);font-size:14px">Everything saves in this browser on this computer. Tap Back up now and then to keep a copy of your list.</p>
+  <p class="sub" id="libcount" style="margin:0 0 12px;color:var(--soft)"></p>
+  <div class="lib" id="lib"></div>
+</div></section>
+
+<style>
+.tbrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tbrh h2{font-size:30px;min-width:9ch;text-align:center}
+.tbradd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto;gap:8px;margin:16px 0}@media(max-width:600px){.tbradd{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.tl li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 1px 0 var(--line)}
+.tl li.done .tt{text-decoration:line-through;opacity:.6}.tl .tt{flex:1}.tl .tt small{display:block;color:var(--soft)}
+.ck{width:28px;height:28px;border-radius:9px;border:2px solid var(--pink);background:none;cursor:pointer;flex:none;display:grid;place-items:center;color:#4a1035;font-weight:800}.ck.on{background:var(--pink)}
+.empty{padding:28px;text-align:center;color:var(--soft);background:color-mix(in srgb,var(--lilac) 12%,transparent);border-radius:20px}
+</style>
+<section id="v-tbr" class="band" hidden><div class="wrap" style="max-width:820px">
+  <div class="tbrh"><button class="btn ghost sm" data-act="tbr-m" data-d="-1" aria-label="Previous month">‹</button><h2 id="tbr-title"></h2><button class="btn ghost sm" data-act="tbr-m" data-d="1" aria-label="Next month">›</button><span id="tbr-prog" style="color:var(--soft)"></span></div>
+  <form class="tbradd fld" id="tbrform"><input name="t" placeholder="Book title" aria-label="Book title" required><input name="a" placeholder="Author" aria-label="Author" list="authors"><button class="btn">Add to TBR</button></form>
+  <ul class="tl" id="tbrlist"></ul>
+</div></section>
+
+<style>
+.ai{background:linear-gradient(120deg,var(--sky2),var(--sky1));border-radius:24px;padding:22px;margin-bottom:22px}.ai textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);font-size:16px;resize:vertical}
+.tpls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 24px}.tpl{border:0;border-radius:16px;padding:10px 14px;background:var(--card);cursor:pointer;text-align:start;box-shadow:0 1px 0 var(--line);min-height:44px}.tpl b{display:block;font:600 15px Fredoka,sans-serif}.tpl span{font-size:13px;color:var(--soft)}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.ch{border:0;text-align:start;cursor:pointer;background:var(--card);border-radius:22px;padding:18px;box-shadow:0 1px 0 var(--line);display:grid;gap:8px;border-top:8px solid var(--c,var(--pink))}
+.ch h3{font-size:20px}.ch p{margin:0;color:var(--soft);font-size:14px}
+.bingo{display:grid;gap:8px;margin-top:16px}.sq{border:0;border-radius:16px;padding:10px 8px;min-height:92px;background:color-mix(in srgb,var(--c,var(--lilac)) 22%,var(--card));cursor:pointer;font-size:13px;line-height:1.25;display:flex;flex-direction:column;justify-content:center;gap:4px;box-shadow:inset 0 0 0 2px var(--line)}
+.sq.on{background:var(--c,var(--pink));color:#3b1235;box-shadow:none}.sq small{font-weight:800;opacity:.8}
+.cnt{display:flex;align-items:center;gap:16px;margin-top:16px}.cnt .big{min-width:3ch;text-align:center}
+.draft{background:var(--card);border-radius:18px;padding:16px;margin-top:14px}
+.wheelwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:12px}.wheel{width:100%;max-width:420px;margin:0 auto;display:block;filter:drop-shadow(0 12px 18px rgba(150,110,200,.18))}#wg{transform-origin:0 0}
+.down{display:grid;justify-items:center;text-align:center;gap:4px;margin:18px 0}.down .big{line-height:1}.jar{width:min(180px,50vw);height:auto}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin:18px 0}.stamp{aspect-ratio:1;border-radius:50%;border:3px dashed color-mix(in srgb,var(--c) 70%,transparent);display:grid;place-items:center;text-align:center;font:600 12px/1.1 Fredoka,sans-serif;color:var(--soft);padding:4px;overflow:hidden}.stamp.on{background:var(--c);border-style:solid;color:#3b2a5c;transform:rotate(-8deg)}.stamp.on span{font-size:11px}
+.ladder{display:grid;gap:8px;margin:18px 0}.rung{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--card));box-shadow:inset 0 0 0 2px var(--line)}.rung.on{background:var(--c);color:#3b2a5c;box-shadow:none}.rung b{font-family:Fredoka,sans-serif;font-weight:600}.rung i{font-style:normal;font-weight:800;font-size:14px}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:6px}.pal{display:grid;gap:4px;text-align:center;font-size:13px;font-weight:700;padding:6px;border-radius:14px;border:2px solid transparent;cursor:pointer}.pal input{position:absolute;opacity:0}.pal:has(input:checked){border-color:var(--pink)}.pal .sw{height:46px;border-radius:10px;display:flex;align-items:end;gap:4px;padding:6px}.pal .sw i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:8px}
+.wres{text-align:center}.wwin{font-size:clamp(24px,3.5vw,34px);margin:8px 0 12px;color:var(--pinkD)}.sr{display:block}@media(max-width:700px){.wheelwrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-challenges" class="band" hidden><div class="wrap">
+  <div class="card" id="wheelbox" style="margin-bottom:24px"></div>
+  <h2 style="font-size:24px">Popular on BookTok</h2><div class="tpls" id="tpls"></div>
+  <div class="row"><h2 style="font-size:24px">My challenges</h2><button class="btn ghost sm" data-act="ch-new">Make my own</button></div>
+  <div class="chs" id="chs" style="margin-top:12px"></div>
+</div></section>
+
+<style>
+.ttl{font-size:clamp(30px,4.5vw,44px)}
+.nest{position:relative;height:clamp(480px,62vw,660px);border-radius:28px;background:radial-gradient(ellipse at 30% 20%,var(--sky3),transparent 50%),radial-gradient(ellipse at 75% 75%,var(--sky2),transparent 55%),var(--sky1)}
+.nest .threads{position:absolute;inset:0;width:100%;height:100%}.nest .isle.sat{width:clamp(96px,var(--sz),180px)}.nest .isle.center{width:clamp(150px,34%,280px);cursor:default}
+.nest .isle .lb{max-width:170px}@media(max-width:600px){.nest{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px;padding:18px 10px}.nest .threads{display:none}.nest .isle{position:relative;left:auto!important;top:auto!important;transform:none;width:auto!important}.nest .isle.center{grid-column:1/-1;width:62%!important;margin:0 auto}.nest .isle .lb{font-size:12px;max-width:100%}.nest .isle .lb b{font-size:14px}}
+</style>
+<style>
+.rem{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px);display:grid;gap:8px}.remi{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#ffd6e8,#fff1c2);color:#4a2650;border-radius:16px;padding:10px 16px;border:2px solid #fff}
+.disc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}@media(max-width:900px){.disc{grid-template-columns:minmax(0,1fr)}}
+.relform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr);gap:8px;margin:14px 0}.relform .btn{grid-column:1/-1}
+.rdate{display:grid;place-items:center;width:48px;border-radius:12px;background:#ffd6e8;color:#8e2f6e;font-size:12px;font-weight:800;line-height:1.1;padding:4px 0;flex:none}.rdate b{font:600 20px Fredoka,sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:light-dark(#efe4ff,#40306e);color:light-dark(#6b4aa8,#e2d4ff)}
+.sgroup{margin:10px 0}.sgroup>b{display:block;font-size:14px;margin-bottom:6px}.chiprow{display:flex;flex-wrap:wrap;gap:6px}
+.pick{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer;font-weight:700;font-size:14px}.pick.on{background:#ff9cc8;border-color:#ff9cc8;color:#4a1035}
+.sugcard{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;margin-top:16px;padding:18px;border-radius:20px;background:linear-gradient(135deg,light-dark(#fff0f7,#3a2858),light-dark(#f2e8ff,#33285a));border:2px solid var(--line)}.sugcard h3{font-size:26px;margin:4px 0}.sugcard .au{color:var(--soft)}.sugcard .cover{font-size:13px}
+</style>
+<section id="v-discover" class="band" hidden><div class="wrap disc">
+  <div class="card"><h2>New releases</h2><p class="sub">Books you're waiting for. A reminder shows up at the top of the tracker when one is close.</p>
+    <form class="relform fld" id="relform"><input name="t" placeholder="Book title" aria-label="Book title" required><input name="a" placeholder="Author" aria-label="Author" list="authors">
+    <label>Release date<input type="date" name="d" required></label><label>Remind me<select name="r"><option value="1">1 day before</option><option value="3">3 days before</option><option value="7" selected>1 week before</option><option value="14">2 weeks before</option><option value="30">1 month before</option></select></label>
+    <button class="btn">Add upcoming book</button></form><ul class="tl" id="rel"></ul></div>
+  <div class="card"><h2>What should I read next?</h2><p class="sub">Tap what you're in the mood for and get a suggestion. Books you've already read are skipped.</p><div id="sug"></div></div>
+</div></section>
+<section id="v-sub" class="band" hidden><div class="wrap" id="subpage"></div></section>
+<section id="v-challenge" class="band" hidden><div class="wrap" style="max-width:900px" id="chpage"></div></section>
+</main>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(40,20,70,.4);display:none;place-items:center;padding:16px;z-index:9}#ov.on{display:grid}
+#mb{background:var(--bg);border-radius:26px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;box-shadow:0 30px 80px rgba(60,20,100,.3)}
+#mb h2{font-size:26px;margin-bottom:12px}.fld{display:grid;gap:12px}.fld label{display:grid;gap:4px;font-weight:700;font-size:14px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.themes label{display:block;text-align:center;font-size:12px;font-weight:700;border-radius:14px;padding:4px;cursor:pointer;border:2px solid transparent}.themes input{position:absolute;opacity:0}.themes label:has(input:checked){border-color:var(--pink);background:color-mix(in srgb,var(--pink) 15%,transparent)}.themes svg{width:100%;height:auto}
+.newb{background:color-mix(in srgb,var(--yellow) 60%,var(--card));border-radius:18px;padding:14px;display:grid;gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}.acts .l{margin-right:auto}
+.wl{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}.wl li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#3b2a5c;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10;max-width:90vw}#toast.on{opacity:1}
+datalist{display:none}
+</style>
+<div id="ov" role="dialog" aria-modal="true"><div id="mb"></div></div>
+<div id="toast" role="status"></div>
+<datalist id="authors"></datalist>
+<style>
+/* pastel + pink skin */
+body{background:linear-gradient(180deg,light-dark(#ffe6f2,#22173a),light-dark(#f7eaff,#261a42) 45%,light-dark(#fff3e8,#2a1c44)) fixed}
+.top{background:linear-gradient(120deg,light-dark(#ffbfdc,#5a2d6e),light-dark(#e6d2ff,#3d2b6e) 55%,light-dark(#fff0c2,#4b3566))}
+.chip{border:2px solid #fff;box-shadow:0 4px 12px rgba(255,140,190,.18)}
+.chip:nth-child(1){background:light-dark(#ffd6e8,#5a2d52)}.chip:nth-child(2){background:light-dark(#e9dcff,#40306e)}.chip:nth-child(3){background:light-dark(#d6ecff,#2e3f6e)}.chip:nth-child(4){background:light-dark(#fff3bf,#5a4a2e)}.chip:nth-child(5){background:light-dark(#d9f5e4,#2e5a48)}
+nav a{border-radius:18px 18px 0 0;transition:background .2s}nav a:hover{background:light-dark(#ffe0ee,#3a2758)}nav a[aria-current]{background:light-dark(#ffe6f2,#22173a);color:light-dark(#c2337a,#ffb3d6)}
+.card{background:linear-gradient(160deg,var(--card),light-dark(#fff0f7,#3a2858));border:2px solid var(--line);box-shadow:0 10px 30px rgba(255,140,190,.14)}
+.btn{background:linear-gradient(135deg,#ff9cc8,#ffb8d9);box-shadow:0 4px 12px rgba(255,120,180,.3)}.btn.ghost{background:light-dark(#fff,transparent);box-shadow:inset 0 0 0 2px #ffc2dd}
+.bk{border:2px solid var(--line)}.lib .bk:nth-child(5n+1){background:light-dark(#fff0f6,#3a2550)}.lib .bk:nth-child(5n+2){background:light-dark(#f5edff,#33285a)}.lib .bk:nth-child(5n+3){background:light-dark(#eef6ff,#2c2f5a)}.lib .bk:nth-child(5n+4){background:light-dark(#fffaea,#3d3350)}.lib .bk:nth-child(5n){background:light-dark(#effaf3,#2c3d4c)}
+.ch{background:color-mix(in srgb,var(--c,var(--pink)) 16%,var(--card));border:2px solid color-mix(in srgb,var(--c,var(--pink)) 40%,transparent);border-top-width:8px}
+.tpl{border:2px solid var(--line)}.tpls .tpl:nth-child(4n+1){background:light-dark(#ffe6f1,#3a2550)}.tpls .tpl:nth-child(4n+2){background:light-dark(#efe6ff,#33285a)}.tpls .tpl:nth-child(4n+3){background:light-dark(#e6f2ff,#2c2f5a)}.tpls .tpl:nth-child(4n){background:light-dark(#fff6d9,#3d3350)}
+.tl li{border:2px solid var(--line);background:linear-gradient(90deg,var(--card),light-dark(#fff0f7,#3a2858))}
+.empty{background:light-dark(#ffe6f1,#3a2550);border:2px dashed #ffb8d6}
+.ctrl input,.ctrl select,.fld input,.fld select,.fld textarea{border-color:#ffc9e0}
+#mb{background:linear-gradient(180deg,light-dark(#fff3f9,#2a1c44),light-dark(#f8efff,#2a1c44))}
+.wl li{background:light-dark(#fff0f7,#3a2550)}
+.sky,.nest{box-shadow:inset 0 0 0 3px #fff,0 10px 30px rgba(255,140,190,.15)}
+.cover{border:2px solid #fff}
+h2,.ttl{color:light-dark(#8e2f6e,#ffd0e6)}
+</style>
+<script>
+{
+const KEY = 'reading-worlds-my-v1';
+const SEED = {"books": {}, "worlds": {}, "series": {}, "tbr": {}, "challenges": {}, "days": {}, "settings": {"main": {"monthlyGoal": 4}}, "releases": {}};
+const clone = x => JSON.parse(JSON.stringify(x));
+let store = null;
+try { store = JSON.parse(localStorage.getItem(KEY)); } catch (e) { store = null; }
+if (!store || typeof store !== 'object' || !store.books) store = clone(SEED);
+const SEEDV = 3;
+const V3W = ['suzanne-collins','george-orwell','paul-beatty','kyrie-mccauley','b-k-borison','piper-rayne','misty-wilson','william-shakespeare','isaac-fitzsimons','abbi-glines'], V3S = ['suzanne-collins--the-hunger-games','george-orwell--animal-farm','paul-beatty--the-sellout','kyrie-mccauley--if-these-wings-could-fly','b-k-borison--lovelight','piper-rayne--single-and-ready-to-jingle','misty-wilson--bramble-falls','william-shakespeare--a-midsummer-night-s-dream','isaac-fitzsimons--the-passing-playbook','abbi-glines--field-party','ana-huang--gods-of-the-game','taylor-jenkins-reid--daisy-jones-the-six'];
+if ((store.__v || 1) < SEEDV) {
+  for (const c of Object.keys(SEED)) { store[c] = store[c] || {}; for (const [id, doc] of Object.entries(SEED[c])) {
+    const cur = store[c][id];
+    if (!cur) store[c][id] = clone(doc);
+    else if (c === 'books') { if (!cur.finished && doc.finished) cur.finished = doc.finished; if (doc.series) cur.series = doc.series; }
+  } }
+  if (store.series) delete store.series['amy-daws--mountain-men'];
+}
+if ((store.__v || 1) < 3) {
+  for (const k of V3W) if (store.worlds[k] && SEED.worlds[k]) store.worlds[k].theme = SEED.worlds[k].theme;
+  for (const k of V3S) if (store.series[k] && SEED.series[k]) { store.series[k].theme = SEED.series[k].theme; store.series[k].places = clone(SEED.series[k].places); }
+}
+store.__v = SEEDV;
+for (const c of ['books', 'worlds', 'series', 'tbr', 'challenges', 'days', 'settings']) store[c] = store[c] || {};
+let warned = false;
+const msg = (text, html) => { const m = document.getElementById('bk-msg'); if (m) { m.className = text ? 'newb' : ''; m.style.marginBottom = text ? '12px' : ''; m.innerHTML = ''; if (text) { const p = document.createElement('div'); p.textContent = text; m.appendChild(p); if (html) m.appendChild(html); } } };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { if (!warned) { warned = true; const b = document.createElement('div'); b.textContent = 'This browser is not letting the tracker save (private browsing can do this). Open the file in a normal window so your changes are kept.'; b.style.cssText = 'background:#fff1a8;color:#5b4500;padding:10px 16px;text-align:center;font:14px Nunito,sans-serif'; document.body.prepend(b); } } };
+persist();
+const L = {};
+const snap = c => ({ docs: Object.entries(store[c] || {}).map(([id, d]) => ({ id, exists: true, data: () => d })), metadata: { fromCache: false, hasPendingWrites: false } });
+const emit = c => (L[c] || []).forEach(cb => cb(snap(c)));
+const db = {
+  collection: c => ({ onSnapshot(cb) { (L[c] = L[c] || []).push(cb); setTimeout(() => cb(snap(c)), 0); return () => {}; } }),
+  doc: p => { const [c, id] = p.split('/'); return {
+    set: async d => { (store[c] = store[c] || {})[id] = clone(d); persist(); emit(c); },
+    update: async d => { store[c][id] = { ...(store[c][id] || {}), ...clone(d) }; persist(); emit(c); },
+    delete: async () => { if (store[c]) delete store[c][id]; persist(); emit(c); }
+  }; }
+};
+window.claude = { use: async n => n === 'db' ? db : null };
+const pad = n => String(n).padStart(2, '0'), d0 = new Date();
+document.getElementById('bk-save').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'reading-worlds', saved: new Date().toISOString(), data: store }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Reading Worlds backup ' + d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  msg('Backup saved to your downloads. Keep it somewhere safe, like your cloud drive.');
+};
+const file = document.getElementById('bk-file');
+document.getElementById('bk-load').onclick = () => file.click();
+file.onchange = async () => {
+  const f = file.files[0]; file.value = ''; if (!f) return;
+  let data; try { const o = JSON.parse(await f.text()); data = o.data || o; if (!data.books || typeof data.books !== 'object') throw 0; } catch (e) { msg('That file is not a Reading Worlds backup.'); return; }
+  const n = Object.keys(data.books).length, row = document.createElement('div'); row.className = 'acts';
+  const no = document.createElement('button'); no.className = 'btn ghost sm'; no.textContent = 'Cancel'; no.onclick = () => msg('');
+  const yes = document.createElement('button'); yes.className = 'btn sm'; yes.textContent = 'Replace with backup';
+  yes.onclick = () => { store = clone(data); for (const c of ['books', 'worlds', 'series', 'tbr', 'challenges', 'days', 'settings']) store[c] = store[c] || {}; persist(); Object.keys(L).forEach(emit); msg('Restored ' + n + ' books from your backup.'); };
+  row.append(no, yes);
+  msg('This backup has ' + n + ' books. Restoring replaces everything in the tracker right now with the backup, and it cannot be undone.', row);
+};
+}
+</script>
+<script>
+/* Book suggestion catalog: popular books, tagged for the picker. Shared by both versions. */
+window.CATALOG = [
+  ['Book Lovers', 'Emily Henry', 'romance', ['rivals', 'small town', 'grumpy sunshine'], ['funny', 'emotional'], 'medium', 'A cutthroat literary agent keeps running into her editor nemesis in a tiny town.'],
+  ['Beach Read', 'Emily Henry', 'romance', ['rivals', 'slow burn'], ['emotional', 'funny'], 'medium', 'Two writers with opposite styles swap genres for one summer.'],
+  ['People We Meet on Vacation', 'Emily Henry', 'romance', ['friends to lovers', 'slow burn'], ['emotional', 'cozy'], 'medium', 'Best friends, one last summer trip, and years of almost.'],
+  ['Funny Story', 'Emily Henry', 'romance', ['fake dating', 'small town'], ['funny', 'cozy'], 'medium', 'Two people dumped by their partners (who are now together) start fake dating.'],
+  ['The Hating Game', 'Sally Thorne', 'romance', ['enemies to lovers', 'forced proximity'], ['funny'], 'medium', 'Two executive assistants who share an office and hate each other.'],
+  ['The Unhoneymooners', 'Christina Lauren', 'romance', ['fake dating', 'enemies to lovers'], ['funny'], 'medium', 'A honeymoon in Maui with her worst enemy, pretending to be married.'],
+  ['Things We Never Got Over', 'Lucy Score', 'romance', ['small town', 'grumpy sunshine'], ['funny', 'emotional'], 'long', 'A runaway bride lands in Knockemout, Virginia, and its grumpy barber.'],
+  ['Love on the Brain', 'Ali Hazelwood', 'romance', ['enemies to lovers', 'workplace'], ['funny'], 'medium', 'A neuroscientist co-leads a NASA project with her grad-school nemesis.'],
+  ['Check & Mate', 'Ali Hazelwood', 'ya', ['rivals', 'sports'], ['funny', 'cozy'], 'medium', 'A chess prodigy returns to the game and its arrogant world champion.'],
+  ['It Happened One Summer', 'Tessa Bailey', 'romance', ['small town', 'grumpy sunshine'], ['funny', 'cozy'], 'medium', 'A spoiled socialite gets sent to a tiny fishing town in Washington.'],
+  ['Wildfire', 'Hannah Grace', 'romance', ['sports', 'forced proximity'], ['emotional'], 'medium', 'Maple Hills #2: two counselors at a summer camp who already hooked up once.'],
+  ['When in Rome', 'Sarah Adams', 'romance', ['small town', 'forced proximity'], ['cozy', 'funny'], 'medium', 'A burnt-out pop star breaks down in Rome, Kentucky. Where your Rome series started.'],
+  ['The Cheat Sheet', 'Sarah Adams', 'romance', ['friends to lovers', 'sports'], ['funny', 'cozy'], 'medium', 'A dancer and her NFL best friend, and one very public slip-up.'],
+  ['Collide', 'Bal Khabra', 'romance', ['sports', 'forced proximity'], ['emotional'], 'medium', 'A psychology student researches a college hockey captain.'],
+  ['Fourth Wing', 'Rebecca Yarros', 'fantasy', ['enemies to lovers', 'magic school'], ['dark', 'twisty'], 'long', 'Dragon-rider war college where students die every day.'],
+  ['Throne of Glass', 'Sarah J. Maas', 'fantasy', ['competition', 'slow burn'], ['dark'], 'long', 'An assassin competes to become the king’s champion. More Sarah J. Maas.'],
+  ['House of Earth and Blood', 'Sarah J. Maas', 'fantasy', ['slow burn', 'found family'], ['dark', 'emotional'], 'long', 'Crescent City: a half-fae party girl hunts a killer with a fallen angel.'],
+  ['The Cruel Prince', 'Holly Black', 'fantasy', ['enemies to lovers', 'faerie'], ['dark', 'twisty'], 'medium', 'A mortal girl schemes for power in a vicious faerie court.'],
+  ['Serpent & Dove', 'Shelby Mahurin', 'fantasy', ['enemies to lovers', 'forced marriage'], ['dark', 'funny'], 'long', 'A witch is forced to marry a witch hunter.'],
+  ['Powerless', 'Lauren Roberts', 'fantasy', ['enemies to lovers', 'competition'], ['dark'], 'long', 'An ordinary girl hides in a deadly trial for those with powers.'],
+  ['Caraval', 'Stephanie Garber', 'fantasy', ['competition', 'sisters'], ['twisty'], 'medium', 'A magical game where nothing is what it seems.'],
+  ['Once Upon a Broken Heart', 'Stephanie Garber', 'fantasy', ['faerie', 'slow burn'], ['twisty', 'emotional'], 'medium', 'A girl makes a deal with a dangerous Prince of Hearts.'],
+  ['The Invisible Life of Addie LaRue', 'V.E. Schwab', 'fantasy', ['found family'], ['emotional'], 'long', 'A woman cursed to be forgotten by everyone she meets.'],
+  ['Six of Crows', 'Leigh Bardugo', 'fantasy', ['heist', 'found family'], ['twisty', 'dark'], 'long', 'Six criminals, one impossible heist.'],
+  ['The Silent Patient', 'Alex Michaelides', 'thriller', ['secrets'], ['twisty', 'dark'], 'medium', 'A woman shoots her husband and never speaks again.'],
+  ['The Inmate', 'Freida McFadden', 'thriller', ['secrets'], ['twisty'], 'medium', 'A nurse takes a job at a prison where her ex is an inmate.'],
+  ['The Housemaid’s Secret', 'Freida McFadden', 'thriller', ['secrets'], ['twisty', 'dark'], 'medium', 'Housemaid #2: Millie takes a new job, and something is very wrong.'],
+  ['One of Us Is Lying', 'Karen M. McManus', 'mystery', ['secrets', 'school'], ['twisty'], 'medium', 'Five students walk into detention; one doesn’t walk out.'],
+  ['We Were Liars', 'E. Lockhart', 'mystery', ['secrets', 'summer'], ['twisty', 'emotional'], 'short', 'A wealthy family’s private island and a summer no one will talk about.'],
+  ['The Brothers Hawthorne', 'Jennifer Lynn Barnes', 'mystery', ['secrets', 'puzzles'], ['twisty'], 'medium', 'Inheritance Games #4: Grayson and Jameson get their own game.'],
+  ['Five Survive', 'Holly Jackson', 'thriller', ['road trip', 'secrets'], ['twisty', 'dark'], 'medium', 'Six friends trapped in an RV with a sniper outside.'],
+  ['Everyone in My Family Has Killed Someone', 'Benjamin Stevenson', 'mystery', ['secrets'], ['funny', 'twisty'], 'medium', 'A family reunion at a ski resort, and a body in the snow.'],
+  ['None of This Is True', 'Lisa Jewell', 'thriller', ['secrets'], ['dark', 'twisty'], 'medium', 'A podcaster meets her “birthday twin,” who has a story to tell.'],
+  ['The Guest List', 'Lucy Foley', 'thriller', ['secrets', 'wedding'], ['twisty'], 'medium', 'A wedding on a remote Irish island, and a murder.'],
+  ['Truly Devious', 'Maureen Johnson', 'mystery', ['school', 'puzzles'], ['twisty', 'cozy'], 'medium', 'A true-crime fan reopens a cold case at her boarding school.'],
+  ['Gone Girl', 'Gillian Flynn', 'thriller', ['secrets'], ['dark', 'twisty'], 'long', 'On their fifth anniversary, Amy disappears.'],
+  ['Malibu Rising', 'Taylor Jenkins Reid', 'contemporary', ['family', 'summer'], ['emotional'], 'medium', 'Four famous siblings and one legendary party in 1983.'],
+  ['Carrie Soto Is Back', 'Taylor Jenkins Reid', 'contemporary', ['sports', 'rivals'], ['emotional'], 'medium', 'A retired tennis legend returns to defend her record.'],
+  ['It Ends with Us', 'Colleen Hoover', 'contemporary', ['second chance'], ['emotional'], 'medium', 'Lily’s story, before Atlas came back. You read the sequel.'],
+  ['Reminders of Him', 'Colleen Hoover', 'contemporary', ['second chance'], ['emotional'], 'medium', 'A mother out of prison tries to reconnect with her daughter.'],
+  ['The Midnight Library', 'Matt Haig', 'contemporary', ['second chance'], ['emotional', 'cozy'], 'short', 'A library between life and death, full of the lives you could have lived.'],
+  ['Tomorrow, and Tomorrow, and Tomorrow', 'Gabrielle Zevin', 'contemporary', ['friends to lovers'], ['emotional'], 'long', 'Two friends make video games together for thirty years.'],
+  ['Where the Crawdads Sing', 'Delia Owens', 'mystery', ['small town'], ['emotional'], 'medium', 'The “Marsh Girl” is accused of murder.'],
+  ['Little Women', 'Louisa May Alcott', 'classic', ['sisters', 'family'], ['cozy', 'emotional'], 'long', 'The March sisters, the original version of Beth Is Dead’s family.'],
+  ['Rebecca', 'Daphne du Maurier', 'classic', ['secrets', 'gothic'], ['dark', 'twisty'], 'long', 'A new wife haunted by the first one. Perfect after Jane Eyre.'],
+  ['The Great Gatsby', 'F. Scott Fitzgerald', 'classic', ['summer'], ['emotional'], 'short', 'Parties, longing and a green light across the bay.'],
+  ['1984', 'George Orwell', 'dystopian', ['rebellion'], ['dark'], 'medium', 'Big Brother is watching. From the author of Animal Farm.'],
+  ['We’ll Always Have Summer', 'Jenny Han', 'ya', ['love triangle', 'summer'], ['emotional'], 'medium', 'Summer #3, the end of Belly’s story.'],
+  ['P.S. I Still Love You', 'Jenny Han', 'ya', ['love triangle'], ['cozy', 'emotional'], 'medium', 'To All the Boys #2.'],
+  ['Love & Gelato', 'Jenna Evans Welch', 'ya', ['travel', 'secrets'], ['cozy', 'emotional'], 'medium', 'A summer in Tuscany and her mom’s old journal.'],
+  ['The Fault in Our Stars', 'John Green', 'ya', ['first love'], ['emotional'], 'medium', 'Two teens meet in a cancer support group.'],
+  ['Perfect on Paper', 'Sophie Gonzales', 'ya', ['fake dating', 'school'], ['funny', 'cozy'], 'medium', 'A secret school advice-giver gets caught by the boy who needs her help.'],
+  ['Legend', 'Marie Lu', 'dystopian', ['enemies to lovers', 'rebellion'], ['twisty'], 'medium', 'A prodigy soldier hunts the Republic’s most wanted criminal.'],
+  ['The Maze Runner', 'James Dashner', 'dystopian', ['found family'], ['twisty', 'dark'], 'medium', 'Boys wake up in a glade surrounded by a deadly maze.'],
+  ['Glass Sword', 'Victoria Aveyard', 'dystopian', ['rebellion'], ['dark'], 'long', 'Red Queen #2: Mare is on the run.'],
+  ['Unravel Me', 'Tahereh Mafi', 'dystopian', ['love triangle', 'rebellion'], ['emotional'], 'medium', 'Shatter Me #2: life at Omega Point.'],
+  ['Daisy Darker', 'Alice Feeney', 'thriller', ['family', 'secrets'], ['twisty', 'dark'], 'medium', 'A family reunion on a tidal island, cut off by the sea.'],
+  ['The Seven Year Slip', 'Ashley Poston', 'romance', ['second chance', 'magic'], ['emotional', 'cozy'], 'medium', 'An apartment that sends her back seven years.'],
+  ['The American Roommate Experiment', 'Elena Armas', 'romance', ['forced proximity', 'fake dating'], ['funny'], 'medium', 'Rosie and Lucas share a New York apartment. From the Spanish Love Deception world.'],
+];
+
+</script>
+<script>
+/* Island + blossom tree art for Reading Worlds */
+{
+const f = n => Math.round(n * 10) / 10;
+const spark = (x, y, s = 1, c = '#fff6c8') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-7L2-2L7 0L2 2L0 7L-2 2L-7 0L-2-2Z" fill="${c}"/>`;
+const pine = (x, y, s = 1, c = '#9fd4a8', snow) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-6" width="4" height="7" fill="#c49a7a"/><path d="M0-36L13-6H-13Z" fill="${c}"/><path d="M0-36L13-6H0Z" fill="#000" opacity=".07"/>${snow ? '<path d="M0-36L5-25H-5Z" fill="#fff"/><path d="M-9-15h18l-3-4H-6Z" fill="#fff" opacity=".9"/>' : ''}</g>`;
+const bush = (x, y, r = 8, c = '#a8dcae') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .45}" fill="#fff" opacity=".25"/>`;
+const roundTree = (x, y, s = 1, c = '#a8dcae') => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2.5" y="-14" width="5" height="15" fill="#c49a7a"/>${bush(0, -24, 13, c)}</g>`;
+const cottage = (x, wall, roof, h = 30) => `<g><rect x="${x}" y="${98 - h}" width="34" height="${h}" fill="${wall}"/><path d="M${x - 4} ${99 - h}L${x + 17} ${80 - h}L${x + 38} ${99 - h}Z" fill="${roof}"/><rect x="${x + 5}" y="${104 - h}" width="9" height="9" rx="2" fill="#fff6c2"/><rect x="${x + 21}" y="${84}" width="8" height="14" rx="3" fill="${roof}"/><g fill="#ff8fc0"><circle cx="${x + 6}" cy="${114 - h}" r="1.6"/><circle cx="${x + 9.5}" cy="${114 - h}" r="1.6"/><circle cx="${x + 13}" cy="${114 - h}" r="1.6"/></g></g>`;
+const wins = (x0, y0, cols, rows, dx, dy, w, h, c) => { let s = ''; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<rect x="${x0 + i * dx}" y="${y0 + j * dy}" width="${w}" height="${h}" rx="1.5" fill="${c}"/>`; return s; };
+
+const T = {
+  fae: { n: 'Fae realm', g: '#d6c4f8', r: ['#ab98e2', '#8b78cf'], d: () => `<path d="M44 18a13 13 0 1 0 15 17a10 10 0 1 1-15-17z" fill="#fff4b8"/>${spark(150, 20)}${spark(170, 44, .7)}${spark(26, 54, .6)}${spark(120, 12, .5)}
+<path d="M58 98L69 50L80 98Z" fill="#c4dbff"/><path d="M69 50L80 98H69Z" fill="#9fb8f0"/><path d="M84 98L100 20L117 98Z" fill="#cdb9ff"/><path d="M100 20L117 98H100Z" fill="#a690f2"/>
+<path d="M118 98L131 42L144 98Z" fill="#ffcbe6"/><path d="M131 42L144 98H131Z" fill="#f2a6cf"/><path d="M146 98L154 68L162 98Z" fill="#c4dbff"/><path d="M38 98L44 74L50 98Z" fill="#ffcbe6"/>` },
+  castle: { n: 'Theme-park castle', g: '#ffd3e5', r: ['#f2a9c9', '#d98bb3'], d: () => `<g fill="#fff"><rect x="72" y="56" width="56" height="42"/><rect x="62" y="44" width="16" height="54"/><rect x="122" y="44" width="16" height="54"/><rect x="92" y="38" width="16" height="60"/></g>
+<path d="M60 44L70 20L80 44ZM120 44L130 20L140 44ZM90 38L100 10L110 38Z" fill="#ff9fc8"/><path d="M100 10V2l9 3-9 3" fill="#b9a2f0"/><path d="M93 98V85a7 7 0 0 1 14 0v13Z" fill="#c3a6ff"/>
+<g fill="#bde0fe"><rect x="67" y="58" width="6" height="9" rx="3"/><rect x="127" y="58" width="6" height="9" rx="3"/><rect x="97" y="50" width="6" height="9" rx="3"/></g>
+<g transform="translate(36 62)"><path d="M-11 35L0 0L11 35" stroke="#b9a5e8" stroke-width="2.5" fill="none"/><circle r="20" fill="none" stroke="#ffb3d1" stroke-width="2.5"/>${[0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3, x = f(20 * Math.cos(a)), y = f(20 * Math.sin(a)); return `<line x2="${x}" y2="${y}" stroke="#ffb3d1" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="3.6" fill="${['#fff1a8', '#bde0fe', '#cdb4f6'][i % 3]}"/>`; }).join('')}</g>${spark(160, 24, .7)}` },
+  manor: { n: 'Puzzle mansion', g: '#cfe8cf', r: ['#a7c9b4', '#8aae9a'], d: () => `<rect x="126" y="30" width="8" height="16" fill="#8f7bd1"/><path d="M44 54L100 28L156 54Z" fill="#8f7bd1"/><rect x="50" y="54" width="100" height="44" fill="#f7f0ff"/>
+${wins(58, 60, 5, 2, 18, 18, 9, 10, '#fff1a8').replace(/<rect x="94" y="78"[^>]*>/, '')}<path d="M93 98V86a7 7 0 0 1 14 0v12Z" fill="#8f7bd1"/>
+<g transform="translate(166 56) rotate(-30)" fill="none" stroke="#f2c94c" stroke-width="3" stroke-linecap="round"><circle r="6"/><path d="M6 0h16M16 0v5M21 0v4"/></g>
+<g fill="#6b5b95"><circle cx="30" cy="76" r="5"/><path d="M24 97l3-15h6l3 15Z"/></g>` },
+  gothic: { n: 'Gloomy mansion', g: '#c2bbd3', r: ['#9d95b5', '#827a9c'], d: () => `<ellipse cx="40" cy="30" rx="18" ry="7" fill="#d9d2e8"/><ellipse cx="160" cy="22" rx="14" ry="6" fill="#d9d2e8"/>
+<path d="M152 98V60M152 72l12-14M152 80l-12-12M164 58l6-5" stroke="#7d7591" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M64 98L67 44L90 30L113 42L117 98Z" fill="#aaa2c0"/><path d="M60 46L90 22L120 44Z" fill="#6e6487"/><path d="M83 26L85 10h6l2 16Z" fill="#6e6487"/>
+<ellipse cx="90" cy="56" rx="12" ry="7" fill="#fff6c2"/><circle cx="90" cy="56" r="4" fill="#4b3f6b"/><rect x="72" y="70" width="8" height="12" fill="#fff6c2"/><rect x="101" y="68" width="8" height="12" fill="#5d5378"/><rect x="85" y="82" width="10" height="16" fill="#5d5378"/>${pine(36, 98, .9, '#8d86a6')}` },
+  mystery: { n: 'Mystery woods', g: '#bfd2c6', r: ['#9fb3b0', '#86999a'], d: () => `${pine(28, 98, 1.25, '#7f92b8')}${pine(50, 98, 1, '#96a7cb')}${pine(152, 98, 1.3, '#7f92b8')}${pine(174, 98, .9, '#96a7cb')}
+<path d="M30 30L70 20L130 26L172 16" stroke="#ef6f95" stroke-width="1.5" fill="none" stroke-dasharray="3 2"/><g fill="#ffd166"><circle cx="30" cy="30" r="2.5"/><circle cx="70" cy="20" r="2.5"/><circle cx="130" cy="26" r="2.5"/><circle cx="172" cy="16" r="2.5"/></g>
+<g transform="translate(98 60) rotate(-22)"><rect x="-4" y="20" width="8" height="22" rx="4" fill="#b07ab8"/><circle r="21" fill="#e8f4ff" fill-opacity=".75" stroke="#ffd166" stroke-width="6"/><path d="M-12-8a14 14 0 0 1 10-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>` },
+  thriller: { n: 'Secret-filled house', g: '#d7e8cb', r: ['#b4c9a8', '#98af8e'], d: () => `<rect x="62" y="56" width="76" height="42" fill="#fdf9ff"/><path d="M56 58L100 26L144 58Z" fill="#6e6487"/><circle cx="100" cy="45" r="6" fill="#ffe27a"/><circle cx="100" cy="45" r="11" fill="#ffe27a" opacity=".25"/>
+<rect x="70" y="64" width="12" height="12" fill="#8a80a8"/><rect x="118" y="64" width="12" height="12" fill="#8a80a8"/><rect x="92" y="76" width="16" height="22" fill="#8a80a8"/><circle cx="100" cy="85" r="2.5" fill="#ffe27a"/><path d="M98.5 86h3l1 5h-5z" fill="#ffe27a"/>
+<g fill="#fff">${[20, 28, 36, 44, 148, 156, 164, 172].map(x => `<rect x="${x}" y="82" width="4" height="15"/>`).join('')}<rect x="18" y="86" width="32" height="2"/><rect x="146" y="86" width="32" height="2"/></g>${bush(58, 94, 6)}${bush(142, 94, 6)}` },
+  smalltown: { n: 'Cozy small town', g: '#c2e8bc', r: ['#a3cfa6', '#88b98d'], d: () => `${pine(28, 98, 1, '#9fd4a8')}${cottage(46, '#ffd6e8', '#b39ddb')}${cottage(104, '#fff1b8', '#90bdf0', 36)}
+<path d="M96 98V60" stroke="#8f7bd1" stroke-width="2"/><circle cx="96" cy="58" r="4" fill="#fff1a8"/>${pine(162, 98, 1.2, '#8cc79a')}${pine(180, 98, .8, '#9fd4a8')}` },
+  beach: { n: 'Summer beach', g: '#ffeab8', r: ['#f5c9a6', '#e4ad8a'], d: () => `<circle cx="164" cy="26" r="11" fill="#ffe27a"/><circle cx="164" cy="26" r="17" fill="#ffe27a" opacity=".25"/>
+<rect x="92" y="50" width="50" height="32" fill="#bde0fe"/><path d="M88 52L117 32L146 52Z" fill="#fff"/><g stroke="#c9a27a" stroke-width="3"><path d="M96 82v16M117 82v16M138 82v16"/></g><rect x="100" y="58" width="10" height="10" fill="#fff"/><rect x="124" y="58" width="10" height="10" fill="#fff"/><rect x="90" y="80" width="54" height="3" fill="#fff"/>
+<line x1="56" y1="64" x2="56" y2="96" stroke="#c9a27a" stroke-width="2"/><path d="M38 66a18 12 0 0 1 36 0Z" fill="#ffafcc"/><path d="M50 66a6 12 0 0 1 12 0Z" fill="#fff"/>
+<path d="M18 98q6-6 12 0t12 0t12 0" stroke="#8ecdf5" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M170 98q-2-22 4-40" stroke="#c49a7a" stroke-width="4" fill="none"/><path d="M174 58q-14-4-20 6M174 58q14-6 20 4M174 58q-4-12-14-14M174 58q8-12 18-10" stroke="#8cc79a" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+  city: { n: 'Big-city rom-com', g: '#d9d5f6', r: ['#b4aee6', '#9a93d6'], d: () => [[38, 44, '#bde0fe'], [60, 60, '#cdb4f6'], [82, 26, '#ffc8dd'], [106, 46, '#bde0fe'], [128, 34, '#cdb4f6'], [148, 58, '#ffd6a5']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="21" height="${98 - y}" fill="${c}"/>${wins(x + 4, y + 6, 2, Math.floor((90 - y) / 10), 8, 10, 4, 5, '#fff')}`).join('') +
+    `<path d="M176 40c-6-6-14 0-8 8l8 8 8-8c6-8-2-14-8-8z" fill="#ff8fc0"/><path d="M176 56q-4 14 2 30" stroke="#d98bb3" fill="none"/>` },
+  skyline: { n: 'Billionaire skyline', g: '#e3e8f7', r: ['#bfc8e6', '#a3add6'], d: () => `<rect x="68" y="26" width="24" height="72" fill="#cfe7ff"/><rect x="70" y="26" width="5" height="72" fill="#fff" opacity=".6"/><rect x="96" y="12" width="28" height="86" fill="#e2d6ff"/><path d="M110 12V0" stroke="#b9a2f0" stroke-width="2"/><rect x="99" y="12" width="6" height="86" fill="#fff" opacity=".6"/><rect x="128" y="40" width="22" height="58" fill="#ffd6e8"/><rect x="131" y="40" width="5" height="58" fill="#fff" opacity=".6"/>
+<g stroke="#fff" opacity=".7">${[34, 46, 58, 70, 82].map(y => `<path d="M68 ${y}h24M128 ${y + 8}h22"/>`).join('')}${[24, 36, 48, 60, 72, 84].map(y => `<path d="M96 ${y}h28"/>`).join('')}</g>
+<path d="M30 52l10-10h14l10 10-17 20z" fill="#eaf8ff" stroke="#9fc5f8" stroke-width="1.5"/><path d="M30 52h34M40 42l7 30 7-30" stroke="#9fc5f8" fill="none"/>${spark(60, 34, .6, '#fff')}${spark(166, 30, .7)}` },
+  club: { n: 'Country club', g: '#c4e6b8', r: ['#a5cf9f', '#8ab886'], d: () => `<path d="M88 52L126 32L164 52Z" fill="#90bdf0"/><rect x="94" y="52" width="64" height="46" fill="#fff"/>${[100, 114, 128, 142].map(x => `<rect x="${x}" y="56" width="5" height="42" fill="#efe8fb"/>`).join('')}<rect x="120" y="80" width="12" height="18" fill="#90bdf0"/>
+<g transform="translate(24 82) skewX(-20)"><rect width="56" height="15" fill="#9fd8c4"/><path d="M28 0v15M0 7.5h56" stroke="#fff" stroke-width="1.2"/></g>${bush(72, 78, 7)}${bush(170, 92, 8)}${bush(86, 94, 5)}` },
+  rink: { n: 'Hockey rink', g: '#e6f5ff', r: ['#b8d6ee', '#9cc1e0'], d: () => `<ellipse cx="100" cy="93" rx="62" ry="11" fill="#f8fdff" stroke="#9fc5f8" stroke-width="1.5"/><path d="M100 82v22" stroke="#ff8fab" stroke-width="1.5"/><ellipse cx="100" cy="93" rx="7" ry="3" fill="none" stroke="#9fc5f8"/>
+<g stroke="#ff8fab" stroke-width="2" fill="none"><path d="M50 92V80h14v12"/></g><g stroke="#ff8fab" opacity=".5"><path d="M53 80v12M57 80v12M61 80v12M50 85h14"/></g>
+<g stroke-width="4" stroke-linecap="round"><path d="M112 82L140 46" stroke="#cdb4f6"/><path d="M140 82L112 46" stroke="#ffc8dd"/></g><path d="M108 84l6 2M144 84l-6 2" stroke="#6b5b95" stroke-width="4" stroke-linecap="round"/>
+${pine(24, 98, 1.1, '#9fc8d8', 1)}${pine(176, 98, 1.2, '#9fc8d8', 1)}${pine(162, 98, .8, '#b3d6e4', 1)}<g fill="#fff"><circle cx="40" cy="30" r="2"/><circle cx="80" cy="18" r="1.6"/><circle cx="150" cy="24" r="2"/><circle cx="120" cy="12" r="1.5"/></g>` },
+  lab: { n: 'Science lab', g: '#d6eef8', r: ['#a9d0e6', '#8bbad6'], d: () => `<g transform="translate(100 28)" fill="none" stroke="#b9a2f0" stroke-width="2"><ellipse rx="24" ry="8"/><ellipse rx="24" ry="8" transform="rotate(60)"/><ellipse rx="24" ry="8" transform="rotate(-60)"/><circle r="4" fill="#ff8fc0" stroke="none"/></g>
+<path d="M66 44h14v16l17 30a5 5 0 0 1-4.5 8H53.5a5 5 0 0 1-4.5-8l17-30z" fill="#f3fbff" stroke="#9fc5f8" stroke-width="1.5"/><path d="M57 76h32l7 14a5 5 0 0 1-4.5 8H54.5A5 5 0 0 1 50 90z" fill="#ffb3d1"/>
+<rect x="112" y="56" width="30" height="42" rx="3" fill="#f3fbff" stroke="#9fc5f8" stroke-width="1.5"/><rect x="113" y="74" width="28" height="23" fill="#bde0fe"/><g fill="#fff"><circle cx="70" cy="66" r="2.5"/><circle cx="76" cy="58" r="1.8"/><circle cx="124" cy="68" r="2.2"/><circle cx="130" cy="62" r="1.6"/></g>${spark(160, 40, .7)}` },
+  hollywood: { n: 'Old Hollywood', g: '#f8d9e8', r: ['#e2b2cb', '#cc96b5'], d: () => `<path d="M58 98L28 8L46 6Z" fill="#fff1a8" opacity=".5"/><path d="M142 98L172 8L154 6Z" fill="#fff1a8" opacity=".5"/>
+<rect x="64" y="42" width="72" height="36" rx="6" fill="#ff9fc8"/><rect x="72" y="50" width="56" height="20" rx="3" fill="#fff6fb"/><g fill="#fff1a8">${[70, 80, 90, 100, 110, 120, 130].map(x => `<circle cx="${x}" cy="45.5" r="2"/><circle cx="${x}" cy="74.5" r="2"/>`).join('')}</g>
+<path d="M78 56h44M84 63h32" stroke="#d98bb3" stroke-width="3" stroke-linecap="round"/><path d="M74 78v20M126 78v20" stroke="#b9a2f0" stroke-width="4"/>
+<path d="M100 6l4.5 9.5 10.5 1.4-7.6 7.3 1.9 10.4L100 29.6l-9.3 5 1.9-10.4-7.6-7.3 10.5-1.4z" fill="#ffd166"/>` },
+  spain: { n: 'Sunny Spain', g: '#ffe3bd', r: ['#f2c49b', '#dfa97f'], d: () => `<circle cx="34" cy="28" r="12" fill="#ffd166"/><circle cx="34" cy="28" r="18" fill="#ffd166" opacity=".25"/>
+<rect x="40" y="66" width="36" height="32" fill="#fff"/><path d="M37 67h42l-4-8H41Z" fill="#f4a582"/><rect x="80" y="54" width="34" height="44" fill="#fffaf2"/><path d="M77 55h40l-4-9H81Z" fill="#f4a582"/><rect x="118" y="68" width="30" height="30" fill="#fff"/><path d="M115 69h36l-4-8h-28Z" fill="#f4a582"/>
+<g fill="#90bdf0"><path d="M50 98v-12a5 5 0 0 1 10 0v12Z"/><path d="M90 74v-8a4 4 0 0 1 8 0v8Z"/><path d="M128 84v-6a4 4 0 0 1 8 0v6Z"/></g>
+<rect x="166" y="70" width="4" height="28" fill="#c49a7a"/>${bush(168, 64, 12, '#9fd4a8')}<g fill="#ffa94d"><circle cx="162" cy="62" r="2.4"/><circle cx="172" cy="58" r="2.4"/><circle cx="170" cy="68" r="2.4"/></g>` },
+  ireland: { n: 'Green hills road trip', g: '#bfe8b6', r: ['#9fcf9c', '#86b886'], d: () => `<g fill="none" stroke-width="4" opacity=".75"><path d="M40 96a60 60 0 0 1 120 0" stroke="#ffb3d1"/><path d="M46 96a54 54 0 0 1 108 0" stroke="#fff1a8"/><path d="M52 96a48 48 0 0 1 96 0" stroke="#bde0fe"/><path d="M58 96a42 42 0 0 1 84 0" stroke="#cdb4f6"/></g>
+<path d="M14 98Q50 66 90 94Q124 70 186 98Z" fill="#9fd89a"/><rect x="128" y="52" width="20" height="40" fill="#d4cee0"/><path d="M128 52v-6h5v6h5v-6h5v6h5v-6" fill="#d4cee0"/><path d="M134 92V80a4 4 0 0 1 8 0v12" fill="#a49cba"/>
+<g fill="#b7b0c8">${[24, 32, 40, 48, 56, 64].map(x => `<ellipse cx="${x}" cy="94" rx="4.5" ry="3"/>`).join('')}</g>
+<g transform="translate(70 40)" fill="#6fc28a"><path d="M0 0c-2-9-14-7-9 2z"/><path d="M0 0c9-2 7-14-2-9z"/><path d="M0 0c2 9 14 7 9-2z"/><path d="M0 0q4 12 0 18" stroke="#6fc28a" stroke-width="2" fill="none"/></g>` },
+  prairie: { n: 'Old-West prairie', g: '#ffe9a8', r: ['#ecc98c', '#d9b073'], d: () => `<g stroke="#e0b44e" stroke-width="1.5">${[20, 27, 34, 41, 48, 55, 62].map((x, i) => `<path d="M${x} 98V${74 - (i % 3) * 4}"/>`).join('')}</g><g fill="#e9c46a">${[20, 27, 34, 41, 48, 55, 62].map((x, i) => `<ellipse cx="${x}" cy="${72 - (i % 3) * 4}" rx="2.4" ry="5"/>`).join('')}</g>
+<path d="M92 78q4-26 30-26t30 26Z" fill="#fffaf0"/><path d="M104 78q2-22 18-26M140 78q-2-22-18-26" stroke="#eadcc8" fill="none"/><rect x="88" y="76" width="68" height="10" fill="#c9a27a"/><g fill="none" stroke="#8d6e63" stroke-width="2.5"><circle cx="100" cy="90" r="8"/><circle cx="144" cy="90" r="8"/></g>
+<path d="M170 98l4-40h4l4 40Z" fill="#d7c6ea"/><g transform="translate(176 56)" fill="#ffc8dd"><path d="M0 0l-4-20h8z"/><path d="M0 0l20-4v8z"/><path d="M0 0l4 20h-8z"/><path d="M0 0l-20 4v-8z"/></g>` },
+  lantern: { n: 'Lantern festival', g: '#d3dbf8', r: ['#aab6e6', '#8f9cd6'], d: () => `<path d="M14 92Q100 80 186 94" stroke="#9fd0f5" stroke-width="10" fill="none"/><path d="M68 94Q100 60 132 94" stroke="#ffb3c6" stroke-width="5" fill="none"/><path d="M76 88v6M88 76v18M100 72v22M112 76v18M124 88v6" stroke="#ffb3c6" stroke-width="2"/>
+${[[38, 30], [66, 14], [104, 34], [140, 16], [168, 40], [52, 54], [150, 60]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 6}" r="11" fill="#ffe8a3" opacity=".35"/><rect x="${x - 5}" y="${y}" width="10" height="13" rx="4" fill="${i % 2 ? '#ffc46b' : '#ffb3c6'}"/>`).join('')}` },
+  dystopia: { n: 'Walled garden', g: '#ecd9df', r: ['#cdb3bf', '#b598a8'], d: () => `<rect x="24" y="64" width="152" height="22" fill="#dccbe0"/><g fill="#dccbe0">${[24, 40, 56, 72, 88, 104, 120, 152, 168].map(x => `<rect x="${x}" y="58" width="8" height="7"/>`).join('')}</g>
+<rect x="132" y="26" width="18" height="60" fill="#cbb6d4"/><path d="M128 28L141 10L154 28Z" fill="#a18bb5"/><circle cx="141" cy="38" r="4" fill="#fff1a8"/>${roundTree(60, 92, 1, '#b5dcae')}
+<g fill="#e5587a">${[30, 42, 84, 96, 108, 160, 172].map(x => `<ellipse cx="${x}" cy="92" rx="3" ry="4"/>`).join('')}</g><g stroke="#8cc79a" stroke-width="1.5">${[30, 42, 84, 96, 108, 160, 172].map(x => `<path d="M${x} 95v5"/>`).join('')}</g>` },
+  hospital: { n: 'Hospital of hope', g: '#dbeff1', r: ['#aed3d8', '#92bcc4'], d: () => `<path d="M14 24h40l6-12 8 24 6-12h112" stroke="#ff8fab" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="60" y="44" width="80" height="54" fill="#fff"/><circle cx="100" cy="58" r="9" fill="#ffd6e8"/><path d="M96 58h8M100 54v8" stroke="#ff6f9f" stroke-width="3"/>${wins(66, 70, 4, 2, 18, 13, 10, 8, '#bde0fe')}<rect x="94" y="84" width="12" height="14" fill="#cdb4f6"/>${bush(48, 92, 7)}${bush(154, 92, 7)}${spark(170, 46, .6)}` },
+  meadow: { n: 'Spring meadow', g: '#cdefc2', r: ['#a9d6a8', '#8ec08f'], d: () => `${roundTree(34, 96, 1.1, '#ffc8dd')}${roundTree(168, 96, 1, '#ffd6e8')}
+<path d="M76 98V66a24 24 0 0 1 48 0v32" stroke="#a8dcae" stroke-width="6" fill="none"/>${[[78, 80], [80, 66], [88, 50], [100, 44], [112, 50], [120, 66], [122, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#ff8fc0"/>`).join('')}
+<g fill="#fff1a8">${[50, 60, 140, 150, 96, 104].map((x, i) => `<circle cx="${x}" cy="${92 - i % 2 * 4}" r="2.4"/>`).join('')}</g><g fill="#cdb4f6"><path d="M60 40c-6-6-10 2-4 4 6 2 4-4 4-4zm0 0c6-6 10 2 4 4-6 2-4-4-4-4z"/><path d="M144 30c-5-5-8 2-3 3 5 2 3-3 3-3zm0 0c5-5 8 2 3 3-5 2-3-3-3-3z"/></g>` },
+  starcity: { n: 'City of starlight', g: '#cbc4f1', r: ['#9c92d8', '#7f75c4'], d: () => `<path d="M42 16a11 11 0 1 0 12 14a8 8 0 1 1-12-14z" fill="#fff4b8"/>${[[80, 14], [120, 22], [150, 10], [176, 34], [24, 50], [100, 6]].map(([x, y]) => spark(x, y, .55)).join('')}
+${[[30, 62, '#b9a8f0'], [48, 50, '#d9c8ff'], [66, 58, '#c4b2f5'], [120, 52, '#d9c8ff'], [138, 40, '#b9a8f0'], [156, 60, '#c4b2f5']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="16" height="${92 - y}" fill="${c}"/><path d="M${x} ${y}l8-9 8 9z" fill="${c}"/>${wins(x + 3, y + 6, 2, Math.floor((84 - y) / 9), 6, 9, 3, 4, '#fff1a8')}`).join('')}
+<path d="M84 98q8-12 16-24t16-24" stroke="#9fd0f5" stroke-width="8" fill="none" opacity=".9"/><path d="M84 98q8-12 16-24t16-24" stroke="#fff" stroke-width="1.5" fill="none" stroke-dasharray="2 5"/>` },
+  mountains: { n: 'Snowy peaks', g: '#e2e8f6', r: ['#b8c2e0', '#9ca8d0'], d: () => `<path d="M14 98L58 24L102 98Z" fill="#b9b0e8"/><path d="M58 24L72 48L64 44L58 52L52 44L44 48Z" fill="#fff"/><path d="M76 98L126 14L180 98Z" fill="#cdb4f6"/><path d="M126 14L142 40L132 36L126 44L118 36L110 40Z" fill="#fff"/>
+<path d="M126 14L180 98H130Z" fill="#000" opacity=".06"/>${pine(40, 98, .7, '#9fc8d8', 1)}${pine(158, 98, .8, '#9fc8d8', 1)}<g fill="#fff"><circle cx="30" cy="20" r="2"/><circle cx="96" cy="30" r="1.6"/><circle cx="170" cy="22" r="2"/></g>` },
+  cavern: { n: 'Under the mountain', g: '#d5c9e8', r: ['#ab9cc9', '#9081b5'], d: () => `<path d="M24 98Q40 30 100 20Q160 30 176 98Z" fill="#b8a8d4"/><path d="M100 20Q160 30 176 98H120Z" fill="#000" opacity=".06"/><path d="M76 98V74a24 24 0 0 1 48 0v24Z" fill="#4b3f6b"/>
+<g fill="#ffb3d1"><path d="M82 98l4-14 4 14Z"/><path d="M110 98l4-18 4 18Z"/></g><g fill="#bde0fe"><path d="M44 98l5-20 5 20Z"/><path d="M146 98l5-16 5 16Z"/></g><g fill="#ffd166"><circle cx="70" cy="66" r="3"/><circle cx="130" cy="66" r="3"/></g><circle cx="70" cy="66" r="8" fill="#ffd166" opacity=".25"/><circle cx="130" cy="66" r="8" fill="#ffd166" opacity=".25"/>` },
+  sea: { n: 'Seaside', g: '#c4e7f8', r: ['#9fcbe6', '#86b6d6'], d: () => `<path d="M14 92q10-6 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t12-2" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+<path d="M60 86h40l-6 8H66Z" fill="#ffc8dd"/><path d="M80 86V44" stroke="#c49a7a" stroke-width="2.5"/><path d="M82 46l20 36H82Z" fill="#ffafcc"/><path d="M78 52L62 82h16Z" fill="#fff"/>
+<rect x="142" y="40" width="16" height="54" fill="#fff"/><g fill="#ff8fab"><rect x="142" y="52" width="16" height="7"/><rect x="142" y="70" width="16" height="7"/></g><path d="M139 40h22l-11-12Z" fill="#cdb4f6"/><path d="M158 34l24-8v16Z" fill="#fff1a8" opacity=".6"/>${spark(40, 30, .6)}` },
+  campus: { n: 'College campus', g: '#cfe9cf', r: ['#a7cfab', '#8bb990'], d: () => `<rect x="54" y="56" width="92" height="42" fill="#ffd2d2"/><rect x="88" y="26" width="24" height="72" fill="#ffc2c8"/><path d="M84 28L100 8L116 28Z" fill="#b39ddb"/><circle cx="100" cy="40" r="7" fill="#fff"/><path d="M100 36v4h3" stroke="#6b5b95" stroke-width="1.5" fill="none"/>
+${wins(60, 64, 3, 2, 9, 14, 5, 8, '#fff6c2')}${wins(122, 64, 3, 2, 9, 14, 5, 8, '#fff6c2')}<path d="M94 98V84a6 6 0 0 1 12 0v14Z" fill="#b39ddb"/>${roundTree(32, 96, .9)}${roundTree(170, 96, 1, '#b5dcae')}<path d="M60 56V40l10 4-10 4" fill="#9fd0f5"/>` },
+  cafe: { n: 'Cozy café', g: '#f4e3d6', r: ['#e0c2ad', '#ccab95'], d: () => `<rect x="56" y="50" width="88" height="48" fill="#fff8f0"/><path d="M52 50h96l-4 12H56Z" fill="#ffafcc"/>${[60, 76, 92, 108, 124].map(x => `<path d="M${x} 50h8l-1 12h-8Z" fill="#fff"/>`).join('')}
+<rect x="64" y="68" width="30" height="20" rx="2" fill="#bde0fe"/><rect x="104" y="68" width="14" height="30" rx="2" fill="#cdb4f6"/><g transform="translate(100 32)"><rect x="-9" y="-6" width="18" height="14" rx="3" fill="#fff"/><path d="M9-2a4 4 0 0 1 0 7" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M-4-10q2-4 0-7M3-10q2-4 0-7" stroke="#d9c8ff" stroke-width="1.5" fill="none"/></g>
+<circle cx="164" cy="90" r="8" fill="#ffd6a5"/><path d="M164 90v8" stroke="#c49a7a" stroke-width="2"/><g fill="#cdb4f6"><rect x="26" y="88" width="20" height="4" rx="1"/><rect x="28" y="84" width="16" height="4" rx="1" fill="#9fd0f5"/></g>` },
+  flowershop: { n: 'Flower shop', g: '#d5efc8', r: ['#aed6a8', '#93c191'], d: () => `<rect x="58" y="48" width="84" height="50" fill="#fffaf5"/><path d="M54 48h92l-4 14H58Z" fill="#a8dcae"/>${[58, 74, 90, 106, 122].map(x => `<path d="M${x} 48h8l-1 14h-8Z" fill="#fff"/>`).join('')}
+<rect x="66" y="66" width="34" height="22" rx="2" fill="#bde0fe"/><rect x="108" y="66" width="16" height="32" rx="2" fill="#ffafcc"/>
+${[[40, '#ff8fc0'], [160, '#fff1a8'], [176, '#cdb4f6'], [24, '#ffafcc']].map(([x, c]) => `<rect x="${x - 6}" y="86" width="12" height="12" fill="#c9a27a"/><circle cx="${x - 3}" cy="82" r="4" fill="${c}"/><circle cx="${x + 3}" cy="80" r="4" fill="${c}"/><circle cx="${x}" cy="76" r="4" fill="${c}"/>`).join('')}` },
+  pool: { n: 'Diving pool', g: '#d7eef8', r: ['#a9d0e6', '#8bbad6'], d: () => `<rect x="34" y="78" width="132" height="20" rx="4" fill="#9fd0f5"/><g stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"><path d="M36 85h128M36 91h128"/></g>
+<rect x="44" y="30" width="6" height="50" fill="#cdb4f6"/><rect x="62" y="30" width="6" height="50" fill="#cdb4f6"/><rect x="40" y="28" width="46" height="5" fill="#ffafcc"/><rect x="40" y="50" width="36" height="4" fill="#ffafcc"/>
+<path d="M150 78V56M160 78V56M150 62h10M150 70h10" stroke="#b8c2e0" stroke-width="2"/>${spark(120, 30, .8)}<circle cx="104" cy="66" r="4" fill="#ffd6a5"/><path d="M104 70l-3 8M104 70l3 8" stroke="#ffafcc" stroke-width="2"/>` },
+  arena: { n: 'Arena & Capitol', g: '#c9e3c3', r: ['#a3c7a6', '#88b18d'], d: () => `${pine(24, 98, 1.1, '#7fb08c')}${pine(42, 98, .85, '#94c29f')}${pine(160, 98, 1.2, '#7fb08c')}${pine(178, 98, .9, '#94c29f')}
+<path d="M70 96q6-26 30-32 24 6 30 32z" fill="#e8dcc4"/><path d="M78 96q4-18 22-24 18 6 22 24" fill="none" stroke="#cdbb98" stroke-width="2"/><path d="M100 72v-6" stroke="#c9a27a" stroke-width="2"/>
+<g transform="translate(100 34)"><circle r="12" fill="#ffd166"/><circle r="9" fill="#ffe8a3"/><path d="M-6 2c4-2 6-6 6-8 0 3 3 6 7 7-4 0-7 3-8 6-1-3-3-5-5-5z" fill="#e07a5f"/></g>
+<path d="M14 82h172" stroke="#b9b0c8" stroke-width="1.5" stroke-dasharray="1 4"/>${[[40, 30], [160, 22]].map(([x, y]) => `<path d="M${x} ${y}l3 3 3-3M${x + 6} ${y}l3 3 3-3" stroke="#6b5b95" fill="none" stroke-width="1.5"/>`).join('')}` },
+  farm: { n: 'Farm & barn', g: '#d6ecbf', r: ['#b3cf98', '#98b97e'], d: () => `<rect x="60" y="54" width="56" height="44" fill="#ff9fb2"/><path d="M56 56L88 30L120 56Z" fill="#e8718d"/><path d="M78 98V76h20v22" fill="#fff"/><path d="M78 76l20 22M98 76L78 98" stroke="#ff9fb2" stroke-width="2"/><rect x="82" y="60" width="12" height="9" fill="#fff"/>
+<rect x="124" y="46" width="16" height="52" rx="8" fill="#cfd8ec"/><path d="M124 54a8 8 0 0 1 16 0" fill="#b8c4e0"/>${[154, 162, 170, 178].map(x => `<rect x="${x}" y="84" width="3" height="14" fill="#fff"/>`).join('')}<rect x="150" y="88" width="32" height="2" fill="#fff"/>
+<g transform="translate(36 88)"><ellipse rx="11" ry="7" fill="#ffc8d4"/><circle cx="10" cy="-3" r="5" fill="#ffc8d4"/><circle cx="13" cy="-3" r="1.6" fill="#e8718d"/><path d="M-6 6v4M4 6v4" stroke="#e8a0b0" stroke-width="2"/></g>
+<g fill="#6b5b95"><path d="M40 26q4-4 8 0q4-4 8 0"/><path d="M150 18q3-3 6 0q3-3 6 0"/></g>` },
+  xmas: { n: 'Christmas tree farm', g: '#eef6fb', r: ['#bcd3e6', '#a2bfd8'], d: () => `${[[26, 1.1], [44, .9], [150, 1], [168, 1.2], [182, .8]].map(([x, s]) => pine(x, 98, s, '#86c29a', 1)).join('')}
+<rect x="72" y="58" width="50" height="40" fill="#ff9fb2"/><path d="M68 60L97 38L126 60Z" fill="#fff"/><rect x="90" y="76" width="14" height="22" fill="#fff"/><circle cx="97" cy="66" r="4" fill="#86c29a"/><circle cx="97" cy="66" r="2" fill="#ff9fb2"/>
+<path d="M66 60q8 6 16 0t16 0t16 0t16 0" stroke="#6b5b95" fill="none"/>${[70, 82, 94, 106, 118, 130].map((x, i) => `<circle cx="${x}" cy="${62 + (i % 2) * 2}" r="2.2" fill="${['#ffd166', '#ff8fc0', '#9fd0f5'][i % 3]}"/>`).join('')}
+<g fill="#fff">${[[30, 20], [70, 14], [120, 24], [160, 12], [180, 40], [50, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>` },
+  pitch: { n: 'Sports field', g: '#bfe6b4', r: ['#a0cf9c', '#86b886'], d: () => `<ellipse cx="100" cy="94" rx="70" ry="12" fill="#a8dcae" stroke="#fff" stroke-width="1.5"/><path d="M100 82v24" stroke="#fff" stroke-width="1.5"/><ellipse cx="100" cy="94" rx="8" ry="3.5" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M36 94V78h10v16M154 94V78h10v16" stroke="#fff" stroke-width="2.5" fill="none"/>
+<g transform="translate(100 46)"><circle r="13" fill="#fff" stroke="#6b5b95" stroke-width="1.5"/><path d="M0-5l5 3.5-2 6h-6l-2-6z" fill="#6b5b95"/></g>
+${[[44, 30], [156, 30]].map(([x, y]) => `<path d="M${x} ${y + 40}V${y}" stroke="#cdb4f6" stroke-width="3"/><rect x="${x - 10}" y="${y - 8}" width="20" height="10" rx="3" fill="#fff1a8"/>`).join('')}` },
+  stage: { n: 'Concert stage', g: '#e9d8f6', r: ['#c4aee2', '#a993d2'], d: () => `<path d="M50 98L30 8L44 6Z" fill="#fff1a8" opacity=".5"/><path d="M150 98L170 8L156 6Z" fill="#ffc8dd" opacity=".55"/>
+<rect x="46" y="70" width="108" height="20" fill="#7d6aa8"/><rect x="46" y="66" width="108" height="6" fill="#9d8ad8"/><path d="M46 36h108v4H46z" fill="#ff9fc8"/><path d="M50 40v26M150 40v26" stroke="#b9a5e8" stroke-width="3"/>
+<path d="M100 66V48" stroke="#6b5b95" stroke-width="2"/><circle cx="100" cy="46" r="3.5" fill="#6b5b95"/>
+<g transform="translate(72 58) rotate(-25)"><ellipse cx="0" cy="6" rx="6" ry="7" fill="#ffafcc"/><rect x="-1.2" y="-14" width="2.4" height="16" fill="#c49a7a"/></g><rect x="120" y="54" width="14" height="12" rx="2" fill="#cdb4f6"/><circle cx="127" cy="60" r="3.5" fill="#7d6aa8"/>
+<g fill="#ff8fc0"><path d="M30 30v-8l6-2v8" stroke="#ff8fc0" stroke-width="1.5" fill="none"/><circle cx="29" cy="30" r="2"/><circle cx="35" cy="28" r="2"/></g>${spark(170, 50, .7)}` },
+  autumn: { n: 'Autumn festival', g: '#f4e0c2', r: ['#e0c09b', '#cfa982'], d: () => `${[[32, '#ffb26b'], [168, '#ff9f8a'], [150, '#ffd166']].map(([x, c]) => roundTree(x, 96, 1.1, c)).join('')}
+<path d="M70 98V60l30-22 30 22v38" fill="#fff6ec"/><path d="M66 62l34-26 34 26" fill="none" stroke="#e8718d" stroke-width="5" stroke-linejoin="round"/><rect x="92" y="76" width="16" height="22" fill="#e8718d"/>
+<path d="M60 40q20 8 40 0t40 0" stroke="#c9a27a" fill="none"/>${[66, 78, 90, 102, 114, 126, 138].map((x, i) => `<path d="M${x} ${40 + (i % 2) * 2}l4 7h-8z" fill="${['#ff9fb2', '#ffd166', '#cdb4f6'][i % 3]}"/>`).join('')}
+${[[52, 94], [130, 95], [142, 93]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.5" fill="#ff9a4d"/><path d="M${x} ${y - 4}v-3" stroke="#6b8f4e" stroke-width="1.5"/>`).join('')}<g fill="#ffb26b"><circle cx="60" cy="22" r="2.5"/><circle cx="110" cy="16" r="2"/><circle cx="160" cy="30" r="2.5"/></g>` },
+  hq: { n: 'Headquarters', g: '#ffe0ee', r: ['#d9c2f2', '#bfa6e6'], d: () => `<g><rect x="34" y="82" width="34" height="8" rx="2" fill="#bde0fe"/><rect x="38" y="74" width="28" height="8" rx="2" fill="#fff1a8"/><rect x="36" y="66" width="30" height="8" rx="2" fill="#cdb4f6"/>
+<rect x="136" y="82" width="30" height="8" rx="2" fill="#ffc8dd"/><rect x="138" y="74" width="26" height="8" rx="2" fill="#bde0fe"/></g>
+<path d="M100 92Q76 78 50 84V52Q76 46 100 60Z" fill="#fff"/><path d="M100 92Q124 78 150 84V52Q124 46 100 60Z" fill="#fbf4ff"/><path d="M100 60v32" stroke="#e8c8f5" stroke-width="2"/>
+<g stroke="#e2d1f3" stroke-width="1.5"><path d="M58 60q18-4 34 4M58 68q18-4 34 4M58 76q18-4 34 4M108 64q16-8 34-4M108 72q16-8 34-4M108 80q16-8 34-4"/></g>${spark(100, 30, 1.2, '#ffd166')}${spark(74, 20, .7)}${spark(128, 18, .8)}${spark(150, 40, .5)}` }
+};
+const keys = Object.keys(T).filter(k => k !== 'hq');
+
+const BASE = { v: 'island' };
+const MUTED = ['#2f4858', '#5a3e36', '#3d5a40', '#7a4b2a', '#34374f', '#6b2f2f', '#4a5560', '#8a6a3a', '#2e3b33', '#5b4a6b', '#3b4f63', '#6e5a3c'];
+const SPINE = key => MUTED[Math.max(0, Object.keys(T).indexOf(key)) % MUTED.length];
+function island(key) {
+  const t = T[key] || T.smalltown, b = BASE.v;
+  if (b === 'spine') { const c = SPINE(key); return `<svg viewBox="0 0 200 190" aria-hidden="true"><rect x="62" y="14" width="76" height="164" rx="4" fill="${c}"/><rect x="62" y="14" width="10" height="164" fill="#000" opacity=".15"/><rect x="62" y="36" width="76" height="3" fill="#d9b07a"/><rect x="62" y="44" width="76" height="1.5" fill="#d9b07a"/><rect x="62" y="150" width="76" height="3" fill="#d9b07a"/><rect x="80" y="70" width="40" height="56" rx="2" fill="none" stroke="#d9b07a" stroke-opacity=".7"/><g transform="translate(100 98) scale(.5) translate(-100 -60)">${t.d()}</g></svg>`; }
+  if (b === 'hex') return `<svg viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="150" rx="74" ry="9" fill="#2f6feb" opacity=".13"/>
+<path d="M12 96L56 118H144L188 96V114L144 136H56L12 114Z" fill="${t.r[1]}"/><path d="M100 118V136M56 118V136M144 118V136" stroke="${t.r[0]}" stroke-width="1.2"/><path d="M12 96L56 118V136L12 114Z" fill="#000" opacity=".08"/>
+<path d="M12 96L56 74H144L188 96L144 118H56Z" fill="${t.g}"/><path d="M12 96L56 74H144L188 96L144 118H56Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".85"/><path d="M34 96L66 80H134L166 96" fill="none" stroke="#fff" stroke-opacity=".25"/>${t.d()}<path d="M12 114L56 136H144L188 114" fill="none" stroke="#4f86f0" stroke-opacity=".55" stroke-width="1.2"/></svg>`;
+  if (b === 'shelf') return `<svg viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="176" rx="86" ry="7" fill="#000" opacity=".25"/>
+<path d="M6 128V40Q6 2 100 2Q194 2 194 40V128Z" fill="#5a3d2b"/><path d="M6 128V40Q6 2 100 2Q194 2 194 40V128" fill="none" stroke="#e6c98f" stroke-opacity=".55" stroke-width="1.5"/><path d="M16 114V42Q16 12 100 12Q184 12 184 42V114Z" fill="#241a14"/>
+<ellipse cx="100" cy="64" rx="74" ry="50" fill="#ffcf6b" opacity=".09"/><path d="M16 100H184V114H16Z" fill="${t.g}"/><path d="M16 100H184" stroke="#fff" stroke-opacity=".2"/>${t.d()}
+<rect x="2" y="112" width="196" height="16" rx="2" fill="#6b4a33"/><rect x="2" y="112" width="196" height="2.5" fill="#e6c98f" opacity=".7"/><rect x="8" y="128" width="184" height="40" fill="#4a3324"/><rect x="8" y="128" width="184" height="40" fill="none" stroke="#e6c98f" stroke-opacity=".25"/>
+${[[14, 8, '#7e2a24'], [24, 6, '#33402f'], [32, 9, '#8a6a45'], [43, 7, '#3a3340'], [52, 8, '#7e2a24'], [62, 6, '#a07a3a'], [130, 7, '#33402f'], [139, 9, '#7e2a24'], [150, 6, '#3a3340'], [158, 8, '#8a6a45'], [168, 7, '#33402f'], [177, 9, '#7e2a24']].map(([x, w, c], i) => `<rect x="${x}" y="${132 + (i % 3) * 2}" width="${w}" height="${34 - (i % 3) * 2}" fill="${c}"/><rect x="${x}" y="${140 + (i % 3) * 2}" width="${w}" height="1.5" fill="#e6c98f" opacity=".6"/>`).join('')}
+<rect x="80" y="138" width="40" height="18" rx="2" fill="#2a1f18" stroke="#e6c98f" stroke-opacity=".7"/><circle cx="100" cy="6" r="4" fill="#e6c98f" opacity=".8"/></svg>`;
+  if (b === 'stump') return `<svg viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="178" rx="84" ry="8" fill="#6b8f4e" opacity=".22"/>
+<path d="M30 100Q30 140 20 166Q36 160 46 172Q58 158 70 176Q86 160 100 178Q114 160 130 176Q142 158 154 172Q164 160 180 166Q170 140 170 100Z" fill="#a0785a"/>
+<path d="M48 110Q46 140 44 160M70 112Q70 140 72 168M100 114V170M128 112Q130 140 128 168M152 110Q154 140 156 160" stroke="#7d5a40" stroke-width="2" fill="none" opacity=".7"/><path d="M30 100Q30 140 20 166Q36 160 46 172L50 110Z" fill="#000" opacity=".08"/>
+<ellipse cx="100" cy="98" rx="74" ry="19" fill="#d9b48f"/><ellipse cx="100" cy="98" rx="62" ry="15" fill="none" stroke="#b58b66" stroke-width="1.2"/><ellipse cx="100" cy="98" rx="46" ry="11" fill="none" stroke="#b58b66"/>
+<path d="M30 96Q40 82 70 84Q100 78 130 84Q160 82 170 96Q150 108 100 110Q50 108 30 96Z" fill="${t.g}"/><path d="M40 96q30-12 60-10t60 10" fill="none" stroke="#fff" stroke-opacity=".3"/>${t.d()}
+<g><path d="M30 170v-8" stroke="#f3eadb" stroke-width="5" stroke-linecap="round"/><path d="M22 164a9 7 0 0 1 17 0Z" fill="#e05b5b"/><circle cx="27" cy="161" r="1.3" fill="#fff"/><circle cx="33" cy="160" r="1.1" fill="#fff"/>
+<path d="M172 172v-6" stroke="#f3eadb" stroke-width="4" stroke-linecap="round"/><path d="M165 167a7 6 0 0 1 14 0Z" fill="#e05b5b"/><circle cx="171" cy="164" r="1" fill="#fff"/>
+${[[56, 176, '#f2b8b8'], [146, 176, '#fff'], [88, 180, '#c8b6e2'], [118, 180, '#f2b8b8']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.2" fill="#f5d77a"/>`).join('')}
+<path d="M40 178q-6-10 2-16M160 178q6-10-2-16" stroke="#8fae78" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
+  return `<svg viewBox="0 0 200 190" aria-hidden="true"><path d="M14 96C18 126 52 136 70 150C84 162 92 180 100 186C110 176 118 160 132 150C152 136 182 124 186 96Z" fill="${t.r[0]}"/>
+<path d="M58 110C70 132 90 150 100 172C110 150 126 132 152 112Z" fill="${t.r[1]}" opacity=".7"/><path d="M44 126q-5 14 2 28M158 122q6 12 0 24M84 158q-3 10 2 16" stroke="${t.r[1]}" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="100" cy="96" rx="88" ry="20" fill="${t.g}"/><ellipse cx="96" cy="92" rx="72" ry="12" fill="#fff" opacity=".22"/>${t.d()}</svg>`;
+}
+
+/* Blossom tree: one flower per book, hearts for 5-star reads */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const STAGES = [[0, 'Seed'], [1, 'Sprout'], [5, 'Sapling'], [15, 'Budding tree'], [30, 'Blossom tree'], [60, 'Full bloom']];
+function stageOf(n) { let s = 0; STAGES.forEach(([min], i) => { if (n >= min) s = i; }); return s; }
+function tree(n, hearts) {
+  const st = stageOf(n), R = rng(11), tips = [], parts = [];
+  const pot = `<path d="M150 360h100l-12 52h-76z" fill="#ffc8dd"/><rect x="144" y="350" width="112" height="16" rx="8" fill="#ffb3d1"/><path d="M200 380c-14-12-26-2-14 6 12 8 14-6 14-6zm0 0c14-12 26-2 14 6-12 8-14-6-14-6z" fill="#cdb4f6"/><circle cx="200" cy="380" r="4" fill="#b9a2f0"/><ellipse cx="200" cy="352" rx="48" ry="5" fill="#a07a6e"/>`;
+  if (st === 0) return { st, svg: `<svg viewBox="0 0 400 420" role="img" aria-label="A seed in a pink pot">${pot}<ellipse cx="200" cy="346" rx="7" ry="5" fill="#c49a7a"/></svg>` };
+  const depth = [0, 1, 3, 4, 5, 6][st], len0 = [0, 46, 70, 86, 96, 104][st];
+  function br(x, y, a, len, d) {
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len, cx = x + Math.cos(a + .25) * len * .5, cy = y + Math.sin(a + .25) * len * .5;
+    parts.push(`<path d="M${f(x)} ${f(y)}Q${f(cx)} ${f(cy)} ${f(x2)} ${f(y2)}" stroke="#b98b82" stroke-width="${f(Math.max(1.5, d * 2.6 + 1))}" fill="none" stroke-linecap="round"/>`);
+    if (d <= 1) tips.push([x2, y2]);
+    if (d <= 0) return;
+    const k = d > 2 && R() > .5 ? 3 : 2;
+    for (let i = 0; i < k; i++) { const sp = (k === 2 ? (i ? 1 : -1) * (.32 + R() * .22) : (i - 1) * (.5 + R() * .1)); br(x2, y2, a + sp, len * (.7 + R() * .12), d - 1); }
+  }
+  if (st === 1) {
+    parts.push(`<path d="M200 352q-2-30 2-50" stroke="#8cc79a" stroke-width="4" fill="none"/><path d="M201 320c-20-6-30 6-26 10 8 4 22 0 26-10zM202 310c18-10 30 0 26 6-8 4-22 2-26-6z" fill="#a8dcae"/>`);
+    tips.push([202, 302], [178, 326], [226, 312]);
+  } else br(200, 352, -Math.PI / 2, len0, depth);
+  const shades = ['#ffc8dd', '#ffafcc', '#ffd6e8', '#f7a8cf', '#fbc4e0', '#e9b8ff'];
+  let fl = '';
+  const total = Math.min(n, 260), h = Math.min(hearts, 60);
+  for (let i = 0; i < total; i++) {
+    const [tx, ty] = tips[Math.floor(R() * tips.length)], rr = (st === 1 ? 6 : 26) * Math.sqrt(R()), a = R() * 6.283;
+    const x = tx + Math.cos(a) * rr, y = ty + Math.sin(a) * rr * .8, s = st === 1 ? .8 : 1 + R() * .6;
+    fl += i < h ? `<use href="#bt-h" transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"/>` : `<use href="#bt-f" transform="translate(${f(x)} ${f(y)}) scale(${f(s)}) rotate(${Math.round(R() * 70)})" style="color:${shades[i % shades.length]}"/>`;
+  }
+  const petals = st >= 3 ? [60, 120, 250, 310, 180].map((x, i) => `<ellipse class="petal" style="--i:${i}" cx="${x}" cy="40" rx="4" ry="2.5" fill="#ffc8dd"/>`).join('') : '';
+  return { st, svg: `<svg viewBox="0 0 400 420" role="img" aria-label="Blossom tree with ${n} flowers"><defs><g id="bt-f"><g fill="currentColor"><circle cy="-4" r="3.6"/><circle cx="3.8" cy="-1.2" r="3.6"/><circle cx="2.4" cy="3.3" r="3.6"/><circle cx="-2.4" cy="3.3" r="3.6"/><circle cx="-3.8" cy="-1.2" r="3.6"/></g><circle r="1.8" fill="#ffe27a"/></g>
+<path id="bt-h" d="M0 6L-6.5-.5a4 4 0 0 1 6.5-4.6a4 4 0 0 1 6.5 4.6z" fill="#ff6fa5"/></defs><ellipse cx="200" cy="414" rx="90" ry="5" fill="#cdb4f6" opacity=".35"/>${parts.join('')}${fl}${pot}${petals}</svg>` };
+}
+window.ART = { T, keys, island, tree, STAGES, stageOf, BASE, SPINE };
+}
+
+</script>
+<script>
+{
+const { T, keys: THEMES, island, tree, STAGES, stageOf, BASE, SPINE } = window.ART;
+const WORD = () => BASE.v === 'spine' ? 'authors' : 'worlds';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = a => String(a || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unknown';
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => dkey(new Date());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return MON[m - 1] + ' ' + d + ', ' + y; };
+const monthName = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleString(undefined, { month: 'long', year: 'numeric' }); };
+const shiftMonth = (ym, d) => { const [y, m] = ym.split('-').map(Number); const x = new Date(y, m - 1 + d, 1); return x.getFullYear() + '-' + pad(x.getMonth() + 1); };
+const COLORS = { pink: '#ff9cc8', lilac: '#cdb4f6', blue: '#9fd0f5', yellow: '#ffe27a', peach: '#ffc49b', mint: '#a8e6c4' };
+const COLS = ['books', 'worlds', 'series', 'tbr', 'challenges', 'days', 'settings', 'releases'];
+
+const S = { releases: {}, books: {}, worlds: {}, series: {}, tbr: {}, challenges: {}, days: {}, settings: {} };
+const V = { view: 'worlds', zoom: null, centered: false, tbrMonth: today().slice(0, 7), calMonth: today().slice(0, 7), dragged: false, ai: null, cid: null };
+let db = null, readOnly = false, live = false;
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3200); }
+function note(m) { const n = $('#note'); n.textContent = m || ''; n.classList.toggle('on', !!m); }
+
+/* ---------- saving ---------- */
+const q = {};
+function chain(p, fn) { const r = (q[p] || Promise.resolve()).then(fn, fn); q[p] = r.catch(() => {}); return r; }
+function fail(e) {
+  if (e && e.code === 'invalid_argument') { readOnly = true; note('You can look around, but only the owner can change this tracker.'); }
+  else if (e && e.code === 'quota_exceeded') toast('Storage is full. Delete a few old items and try again.');
+  else toast('That change did not save. Check your connection and try again.');
+}
+async function put(col, id, data) {
+  if (readOnly) return toast('This view is read-only.');
+  if (!db) { S[col] = { ...S[col], [id]: data }; render(); return; }
+  try { await chain(col + '/' + id, () => db.doc(col + '/' + id).set(data)); } catch (e) { fail(e); }
+}
+async function del(col, id) {
+  if (readOnly) return toast('This view is read-only.');
+  if (!db) { const o = { ...S[col] }; delete o[id]; S[col] = o; render(); return; }
+  try { await chain(col + '/' + id, () => db.doc(col + '/' + id).delete()); } catch (e) { fail(e); }
+}
+
+/* ---------- derived data ---------- */
+const books = () => Object.entries(S.books).map(([id, b]) => ({ id, ...b }));
+const bdate = b => b.finished || b.added || '';
+const bkey = b => slug(String(b.title || '').replace(/\(.*?\)/g, '').replace(/^(the|a|an)\s+/i, '')) + '|' + slug(b.author);
+const counted = () => { const seen = new Set(); return books().filter(b => { const k = bkey(b); if (seen.has(k)) return false; seen.add(k); return true; }); };
+function worldList() {
+  const by = {};
+  for (const b of books()) { const k = slug(b.author); (by[k] ??= { id: k, author: b.author, books: [] }).books.push(b); }
+  for (const [k, w] of Object.entries(S.worlds)) by[k] = { books: [], ...by[k], ...w, id: k, author: w.author || by[k]?.author || k };
+  return Object.values(by).map(w => {
+    const ds = w.books.map(bdate).filter(Boolean).sort();
+    return { ...w, theme: T[w.theme] ? w.theme : THEMES[[...w.id].reduce((a, c) => a + c.charCodeAt(0), 0) % THEMES.length], name: w.name || (w.author + "'s world"), first: ds[0] || w.created || '9999' };
+  }).sort((a, b) => a.first.localeCompare(b.first) || a.name.localeCompare(b.name));
+}
+const seriesKey = b => String(b.series || '').replace(/\s*#\s*[\d.]+\s*$/, '').trim() || b.title;
+const sid = (author, key) => slug(author) + '--' + slug(key);
+function seriesList(w) {
+  const by = {};
+  for (const b of w.books) { const k = seriesKey(b), id = sid(w.author, k); (by[id] ??= { id, key: k, standalone: !b.series, books: [] }).books.push(b); }
+  return Object.values(by).map(x => { const d = S.series[x.id] || {}; return { ...x, name: d.name || x.key, theme: T[d.theme] ? d.theme : w.theme, note: d.note || '', places: Array.isArray(d.places) ? d.places : [], words: { place: 'Place', books: 'Books on this island', add: 'Add a place', hint: '', ...(d.words || {}) }, doc: d }; })
+    .sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name));
+}
+function findSeries(id) { for (const w of worldList()) { const x = seriesList(w).find(s => s.id === id); if (x) return [w, x]; } return [null, null]; }
+function daySet() { const s = new Set(); for (const [ym, d] of Object.entries(S.days)) for (const n of d.days || []) s.add(ym + '-' + pad(n)); return s; }
+function streaks() {
+  const s = daySet(); let cur = 0; const d = new Date();
+  if (!s.has(dkey(d))) d.setDate(d.getDate() - 1);
+  while (s.has(dkey(d))) { cur++; d.setDate(d.getDate() - 1); }
+  const all = [...s].sort(); let best = 0, run = 0, prev = null;
+  for (const k of all) { const [y, m, dd] = k.split('-').map(Number); const t = new Date(y, m - 1, dd).getTime(); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; }
+  return { cur, best, total: s.size, today: s.has(today()) };
+}
+const goalM = () => Number(S.settings.main?.monthlyGoal) || 4;
+function inRange(c, d) { if (!d) return false; if (c.from || c.to) return (!c.from || d >= c.from) && (!c.to || d <= c.to); return d.startsWith(String(c.year || new Date().getFullYear())); }
+function chProgress(c) {
+  if (c.kind === 'list') { const p = c.prompts || []; return { n: p.filter(x => x.done).length, of: p.length || 1, unit: 'done' }; }
+  const of = Math.max(1, Number(c.goal) || 1), ranged = !!(c.from || c.to);
+  const bs = counted().filter(b => ranged ? inRange(c, b.finished) : inRange(c, bdate(b)));
+  if (c.metric === 'books') return { n: bs.length, of, unit: 'books' };
+  if (c.metric === 'pages') return { n: bs.reduce((a, b) => a + (Number(b.pages) || 0), 0), of, unit: 'pages' };
+  if (c.metric === 'worlds') { const ws = worldList().filter(w => w.books.length && inRange(c, w.first)); return { n: ws.length, of, unit: 'new worlds', names: ws.map(w => w.name) }; }
+  if (c.metric === 'streak') return { n: streaks().cur, of, unit: 'days in a row' };
+  if (c.metric === 'days') return { n: [...daySet()].filter(d => inRange(c, d)).length, of, unit: 'reading days' };
+  return { n: Number(c.count) || 0, of, unit: c.unit || 'done' };
+}
+const LAYOUTS = [['bar', 'Progress bar'], ['down', 'Countdown to 0'], ['jar', 'Fill the jar'], ['stamps', 'Stamp card'], ['ladder', 'Milestone ladder']];
+const METRICS = [['books', 'Books finished'], ['pages', 'Pages read'], ['worlds', 'New worlds (authors)'], ['days', 'Days I read'], ['streak', 'Reading streak (days in a row)'], ['custom', 'My own tally']];
+function daysLeft(c) { if (!c.to) return ''; const [y, m, d] = c.to.split('-').map(Number), left = Math.ceil((new Date(y, m - 1, d, 23, 59) - new Date()) / 864e5); return left < 0 ? 'Ended ' + fmt(c.to) : left === 0 ? 'Last day!' : left + (left === 1 ? ' day' : ' days') + ' left'; }
+function countBody(c, p, col) {
+  const pct = Math.min(100, p.n / p.of * 100), lay = c.layout || 'bar', left = Math.max(0, p.of - p.n);
+  let v = '';
+  if (lay === 'down') v = `<div class="down"><div class="big" style="font-size:clamp(64px,12vw,120px);color:${col}">${left.toLocaleString()}</div><b>${left === 0 ? 'You hit zero! Challenge complete.' : esc(p.unit) + ' to go'}</b><p class="sub">Started at ${p.of.toLocaleString()} · ${p.n.toLocaleString()} done</p></div>`;
+  else if (lay === 'jar') { const h = 150 * pct / 100; v = `<div class="down"><svg viewBox="0 0 140 200" class="jar" role="img" aria-label="Jar ${Math.round(pct)} percent full"><defs><clipPath id="jc"><path d="M30 40h80v8c12 6 18 18 18 32v90a20 20 0 0 1-20 20H32a20 20 0 0 1-20-20V80c0-14 6-26 18-32z"/></clipPath></defs>
+    <g clip-path="url(#jc)"><rect x="0" y="0" width="140" height="200" fill="#fff" opacity=".7"/><rect x="0" y="${190 - h}" width="140" height="${h + 10}" fill="${col}"/><path d="M0 ${190 - h}q17-6 35 0t35 0t35 0t35 0v8H0z" fill="#fff" opacity=".35"/>${pct > 8 ? [[45, 178], [90, 165], [70, 150], [55, 130], [95, 120]].filter(([, y]) => y > 190 - h + 8).map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.7)" d="M0 6L-6.5-.5a4 4 0 0 1 6.5-4.6a4 4 0 0 1 6.5 4.6z" fill="#fff" opacity=".8"/>`).join('') : ''}</g>
+    <path d="M30 40h80v8c12 6 18 18 18 32v90a20 20 0 0 1-20 20H32a20 20 0 0 1-20-20V80c0-14 6-26 18-32z" fill="none" stroke="#b9a2ec" stroke-width="3"/><rect x="26" y="26" width="88" height="16" rx="6" fill="#cdb4f6"/><path d="M28 60v100" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg>
+    <b style="font-size:22px">${Math.round(pct)}% full</b><p class="sub">${p.n.toLocaleString()} of ${p.of.toLocaleString()} ${esc(p.unit)}</p></div>`; }
+  else if (lay === 'stamps') { const cap = Math.min(p.of, 100); v = `<div class="stamps">${Array.from({ length: cap }, (_, i) => `<div class="stamp ${i < p.n ? 'on' : ''}" style="--c:${col}"><span>${i < p.n ? (p.names && p.names[i] ? esc(p.names[i]) : '★') : i + 1}</span></div>`).join('')}</div>${p.of > 100 ? '<p class="sub">Showing the first 100 stamps.</p>' : ''}`; }
+  else if (lay === 'ladder') { const steps = [.25, .5, .75, 1].map(f => Math.max(1, Math.round(p.of * f))); v = `<div class="ladder">${steps.map((s, i) => `<div class="rung ${p.n >= s ? 'on' : ''}" style="--c:${col}"><b>${['Bronze', 'Silver', 'Gold', 'Diamond'][i]}</b><span>${s.toLocaleString()} ${esc(p.unit)}</span><i>${p.n >= s ? '✓' : (s - p.n).toLocaleString() + ' to go'}</i></div>`).reverse().join('')}</div>`; }
+  const ctl = c.metric === 'custom' ? `<div class="cnt" style="justify-content:center"><button class="btn ghost" data-act="cnt" data-d="-1" aria-label="Undo one">−</button><span class="big">${p.n}</span><button class="btn" data-act="cnt" data-d="1" aria-label="Add one">${lay === 'down' ? '−1 to go' : '+'}</button><span class="sub" style="color:var(--soft)">${esc(p.unit)}</span></div>`
+    : `<p class="sub" style="color:var(--soft)">${c.metric === 'streak' ? 'Counts your current reading streak from the Garden tab.' : c.metric === 'days' ? 'Counts the days you mark in the Garden tab' + (c.from || c.to ? ' between the dates.' : ' in ' + esc(c.year) + '.') : 'Counts automatically from your library ' + (c.from || c.to ? 'for books finished ' + (c.from ? 'from ' + fmt(c.from) : '') + (c.to ? ' to ' + fmt(c.to) : '') + '.' : 'for ' + esc(c.year) + (c.metric === 'books' ? ' (books with no finish date count by the day they were added).' : '.'))}</p>`;
+  return v + ctl;
+}
+
+/* ---------- header ---------- */
+function renderChips() {
+  const bs = counted(), rated = bs.filter(b => b.rating > 0), st = streaks();
+  const avg = rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '–';
+  $('#chips').innerHTML = [[bs.length, 'books read'], [bs.reduce((a, b) => a + (Number(b.pages) || 0), 0).toLocaleString(), 'pages'], [worldList().filter(w => w.books.length).length, WORD()], [avg, 'avg stars'], [st.cur, st.cur === 1 ? 'day streak' : 'day streak']]
+    .map(([n, l]) => `<div class="chip"><b>${esc(n)}</b><span>${l}</span></div>`).join('');
+  $('#authors').innerHTML = [...new Set(bs.map(b => b.author))].sort().map(a => `<option value="${esc(a)}">`).join('');
+}
+
+/* ---------- worlds map ---------- */
+let MW = 1200, MH = 900;
+function spineHtml(name, sub, theme, n, attrs) {
+  const h = 150 + Math.min(n, 8) * 9, w = 34 + Math.min(n, 6) * 5;
+  return `<button class="spine" ${attrs} title="${esc(name)}${sub ? ' · ' + esc(sub) : ''}" style="height:${h}px;width:${w}px;--sc:${SPINE(theme)}"><span class="sb t"></span><span class="sn">${esc(name)}</span><span class="sb b"></span><small>${n}</small></button>`;
+}
+function shelfRows(spines, width) {
+  let rows = [], row = [], used = 0;
+  for (const sp of spines) { const w = sp.w + 4; if (used + w > width && row.length) { rows.push(row); row = []; used = 0; } row.push(sp.html); used += w; }
+  if (row.length) rows.push(row);
+  return rows.map(r => `<div class="shelfrow"><div class="sbooks">${r.join('')}</div><div class="plank"></div></div>`).join('');
+}
+const SHELFW = [[/‹ All worlds/g, '‹ Whole shelf'], [/(\S+)'s world\b/g, "$1's shelf"], [/\bisland inside\b/g, 'series'], [/\bislands inside\b/g, 'series'], [/Each island is a series or standalone\. Tap one to step inside the world of those books\./, 'Each spine is a series or standalone. Pull one off the shelf to see its books and places.'], [/Restyle world/g, 'Edit author'], [/Make a world/g, 'Add an author'], [/Find a world or author/g, 'Find an author or book'], [/Tap it to go inside\./, 'Tap the spine to open it.'], [/No world matches/, 'No author matches'], [/This world isn’t here/, 'This author isn’t here'], [/This island isn’t here/, 'This series isn’t here']];
+function shelfWords(root) {
+  if (BASE.v !== 'spine' || !root) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = tw.nextNode())) { let t = n.nodeValue; for (const [a, b] of SHELFW) t = t.replace(a, b); if (t !== n.nodeValue) n.nodeValue = t; }
+  root.querySelectorAll('[placeholder]').forEach(e => { let t = e.placeholder; for (const [a, b] of SHELFW) t = t.replace(a, b); e.placeholder = t; });
+}
+function renderShelf() {
+  const ws = worldList().filter(w => w.books.length), so = V.shelfSort || 'az', box = $('#shelfwall');
+  const list = [...ws].sort(so === 'most' ? (a, b) => b.books.length - a.books.length || a.author.localeCompare(b.author) : so === 'new' ? (a, b) => b.first.localeCompare(a.first) : (a, b) => a.author.split(' ').pop().localeCompare(b.author.split(' ').pop()));
+  const width = Math.max(260, (box.clientWidth || 900) - 40);
+  box.innerHTML = `<div class="shelfhead"><b>${list.length} authors · ${books().length} books</b><label>Sort <select id="shelfsort"><option value="az" ${so === 'az' ? 'selected' : ''}>Author A–Z</option><option value="most" ${so === 'most' ? 'selected' : ''}>Most read</option><option value="new" ${so === 'new' ? 'selected' : ''}>Newest first</option></select></label></div>`
+    + (list.length ? shelfRows(list.map(w => ({ w: 34 + Math.min(w.books.length, 6) * 5, html: spineHtml(w.author, w.books.length + (w.books.length === 1 ? ' book' : ' books'), w.theme, w.books.length, `data-act="go" data-h="w-${esc(w.id)}" data-wid="${esc(w.id)}"`) })), width) : '<div class="empty">Your shelf is empty for now. Add a finished book and its author gets a spine.</div>');
+  $('#shelfsort').onchange = e => { V.shelfSort = e.target.value; renderShelf(); };
+  if (V.shelfHit && Date.now() - V.shelfHit.t < 4000) { const el = box.querySelector(`.spine[data-wid="${CSS.escape(V.shelfHit.id)}"]`); if (el) el.classList.add('hit'); }
+  shelfWords($('#v-worlds'));
+  $('#worldnames').innerHTML = [...new Set(ws.flatMap(w => [w.name, w.author]))].sort().map(n => `<option value="${esc(n)}">`).join('');
+}
+function renderMap() {
+  document.body.classList.toggle('spinemode', BASE.v === 'spine');
+  if (BASE.v === 'spine') return renderShelf();
+  const ws = worldList(), c = 108, now = Date.now();
+  const pos = ws.map((w, i) => { const r = c * Math.sqrt(i + 4.2), a = i * 2.39996 - 1.3; return [Math.cos(a) * r * 1.2, Math.sin(a) * r * .92]; });
+  const rx = Math.max(420, ...pos.map(p => Math.abs(p[0]))) + 150, ry = Math.max(340, ...pos.map(p => Math.abs(p[1]))) + 170;
+  MW = rx * 2; MH = ry * 2;
+  const total = books().length; V.pos = {};
+  let threads = '', isles = `<button class="isle" data-act="go" data-h="library" style="left:${rx}px;top:${ry}px;width:230px;--d:0s">${island('hq')}<span class="lb"><b>Reading HQ</b>${total} books finished</span></button>`;
+  ws.forEach((w, i) => {
+    const [x, y] = pos[i], X = rx + x, Y = ry + y, n = w.books.length, size = 140 + Math.min(n, 8) * 9;
+    const mx = (rx + X) / 2 - y * .18, my = (ry + Y) / 2 + x * .18;
+    threads += `<path d="M${rx} ${ry}Q${mx.toFixed(0)} ${my.toFixed(0)} ${X.toFixed(0)} ${Y.toFixed(0)}" stroke="${['#ffb3d1', '#cdb4f6', '#9fd0f5', '#ffe27a'][i % 4]}" stroke-width="3" fill="none" stroke-dasharray="2 8" stroke-linecap="round" opacity=".9"/>`;
+    const fresh = w.created && (now - new Date(w.created).getTime()) < 4 * 864e5;
+    V.pos[w.id] = [X, Y];
+    isles += `<button class="isle" data-act="go" data-h="w-${esc(w.id)}" data-wid="${esc(w.id)}" title="${esc(w.name)} · ${esc(w.author)}" style="left:${X.toFixed(0)}px;top:${Y.toFixed(0)}px;width:${size}px;--d:${(-(i * 1.37) % 6).toFixed(2)}s">${island(w.theme)}<span class="lb"><b>${esc(w.name)}${fresh ? '<span class="new">new</span>' : ''}</b>${esc(w.author)} · ${n} ${n === 1 ? 'book' : 'books'}</span></button>`;
+  });
+  const mm = $('#msg-map'); if (mm && !ws.length) mm.textContent = 'Your sky is empty for now. Add a finished book (or import from Goodreads in the Library tab) and your first world will float in.';
+  $('#map').innerHTML = `<svg class="threads" width="${MW}" height="${MH}">${threads}</svg>` + isles;
+  $('#map').style.width = MW + 'px'; $('#map').style.height = MH + 'px';
+  $('#worldnames').innerHTML = [...new Set(ws.flatMap(w => [w.name, w.author]))].sort().map(n => `<option value="${esc(n)}">`).join('');
+  applyZoom();
+}
+const fitZoom = () => { const sky = $('#sky'); return Math.min(1, Math.max(.12, Math.min(sky.clientWidth / MW, sky.clientHeight / MH) * .98)); };
+function applyZoom() {
+  const sky = $('#sky'); if (!sky.clientWidth) return;
+  if (V.zoom == null || !V.zoomUser) V.zoom = fitZoom();
+  $('#map').style.transform = `scale(${V.zoom})`; $('#sizer').style.width = MW * V.zoom + 'px'; $('#sizer').style.height = MH * V.zoom + 'px';
+  $('#map').classList.toggle('far', V.zoom < .5);
+  if ((!V.centered || !V.zoomUser) && books().length) { V.centered = true; sky.scrollLeft = (MW * V.zoom - sky.clientWidth) / 2; sky.scrollTop = (MH * V.zoom - sky.clientHeight) / 2; }
+}
+function zoomTo(z, px, py) { // px,py: point in the sky viewport to keep still
+  const sky = $('#sky'), old = V.zoom || 1, nz = Math.min(1.4, Math.max(fitZoom() * .9, z));
+  const ox = ($('#sizer').offsetLeft || 0), oy = ($('#sizer').offsetTop || 0);
+  const mx = (sky.scrollLeft + px - ox) / old, my = (sky.scrollTop + py - oy) / old;
+  V.zoom = nz; V.zoomUser = true; applyZoom();
+  sky.scrollLeft = mx * nz + ($('#sizer').offsetLeft || 0) - px; sky.scrollTop = my * nz + ($('#sizer').offsetTop || 0) - py;
+}
+function focusWorld(id) {
+  if (BASE.v === 'spine') { const el = document.querySelector(`.spine[data-wid="${CSS.escape(id)}"]`); if (!el) return false; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.querySelectorAll('.spine.hit').forEach(e => e.classList.remove('hit')); el.classList.add('hit'); V.shelfHit = { id, t: Date.now() }; setTimeout(() => document.querySelectorAll('.spine.hit').forEach(e => e.classList.remove('hit')), 4000); return true; }
+  const p = V.pos?.[id]; if (!p) return false;
+  const sky = $('#sky'); V.zoom = 1; V.zoomUser = true; applyZoom();
+  sky.scrollTo({ left: p[0] - sky.clientWidth / 2, top: p[1] - sky.clientHeight / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  document.querySelectorAll('.isle.hit').forEach(e => e.classList.remove('hit'));
+  const el = document.querySelector(`.isle[data-wid="${CSS.escape(id)}"]`); if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 4000); }
+  return true;
+}
+function mapSearch(q) {
+  q = q.trim().toLowerCase(); if (!q) return;
+  const ws = worldList(), bs = books();
+  const w = ws.find(w => w.name.toLowerCase() === q || w.author.toLowerCase() === q) || ws.find(w => w.name.toLowerCase().includes(q) || w.author.toLowerCase().includes(q))
+    || (bs.find(b => b.title.toLowerCase().includes(q) || (b.series || '').toLowerCase().includes(q)) && ws.find(w => w.id === slug(bs.find(b => b.title.toLowerCase().includes(q) || (b.series || '').toLowerCase().includes(q)).author)));
+  const m = $('#msg-map');
+  if (w && focusWorld(w.id)) m.textContent = `Found ${w.name} (${w.author}). Tap it to go inside.`; else m.textContent = `No world matches "${q}".`;
+  shelfWords(m);
+}
+{ // drag to pan with a mouse
+  const sky = $('#sky'); let st = null;
+  sky.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; st = { x: e.clientX, y: e.clientY, l: sky.scrollLeft, t: sky.scrollTop }; V.dragged = false; });
+  addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (Math.abs(dx) + Math.abs(dy) > 5) { V.dragged = true; sky.classList.add('drag'); } sky.scrollLeft = st.l - dx; sky.scrollTop = st.t - dy; });
+  addEventListener('pointerup', () => { st = null; sky.classList.remove('drag'); });
+  sky.addEventListener('click', e => { if (V.dragged) { e.stopPropagation(); e.preventDefault(); V.dragged = false; } }, true);
+  sky.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = sky.getBoundingClientRect(); zoomTo((V.zoom || 1) * Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  sky.addEventListener('dblclick', e => { if (e.target.closest('.isle')) return; const r = sky.getBoundingClientRect(); zoomTo((V.zoom || 1) * 1.8, e.clientX - r.left, e.clientY - r.top); });
+}
+
+/* ---------- garden ---------- */
+function renderGarden() {
+  const bs = counted(), n = bs.length, hearts = bs.filter(b => Math.round(Number(b.rating) || 0) >= 5).length, t = tree(n, hearts), st = t.st;
+  $('#tree').innerHTML = t.svg;
+  const next = STAGES[st + 1];
+  $('#tr-title').textContent = STAGES[st][1];
+  $('#tr-sub').textContent = next ? `${n} flowers · ${next[0] - n} more ${next[0] - n === 1 ? 'book' : 'books'} until ${next[1].toLowerCase()}` : `${n} flowers · fully grown. Every book still adds a bloom.`;
+  $('#tr-bar').style.width = (next ? Math.round((n - STAGES[st][0]) / (next[0] - STAGES[st][0]) * 100) : 100) + '%';
+
+  const s = streaks(), ym = V.calMonth, [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate(), set = daySet(), td = today();
+  let cal = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd">${d}</span>`).join('') + '<span></span>'.repeat(first);
+  for (let d = 1; d <= dim; d++) { const k = ym + '-' + pad(d); cal += `<button data-act="day" data-k="${k}" class="${set.has(k) ? 'on' : ''} ${k === td ? 'today' : ''}" ${k > td ? 'disabled' : ''} aria-pressed="${set.has(k)}" aria-label="${fmt(k)}">${d}</button>`; }
+  $('#streak').innerHTML = `<div class="row"><div><h2>Reading streak</h2><p class="sub">Tap a day you read, even ten pages counts.</p></div></div>
+  <div class="row" style="margin-top:14px"><div><div class="big">${s.cur}</div><span class="sub">day${s.cur === 1 ? '' : 's'} in a row · best ${s.best} · ${s.total} days total</span></div>
+  <button class="btn" data-act="day" data-k="${td}">${s.today ? 'Read today ✓' : 'I read today'}</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="cal" data-d="-1" aria-label="Previous month">‹</button><b>${esc(monthName(ym))}</b><button class="btn ghost sm" data-act="cal" data-d="1" aria-label="Next month">›</button></div><div class="cal">${cal}</div>`;
+
+  const g = goalM(), cur = td.slice(0, 7), months = [];
+  for (let i = 11; i >= 0; i--) { const k = shiftMonth(cur, -i); months.push([k, bs.filter(b => (b.finished || '').startsWith(k)).length]); }
+  const thisN = months[11][1], mx = Math.max(g, ...months.map(x => x[1]), 1), undated = bs.filter(b => !b.finished).length;
+  $('#monthly').innerHTML = `<div class="row"><div><h2>Books this month</h2><p class="sub">${thisN} of ${g} · ${thisN >= g ? 'goal reached!' : (g - thisN) + ' to go'}</p></div><button class="btn ghost sm" data-act="goal">Goal: ${g}/month</button></div>
+  <div class="bar" style="margin-top:12px;height:20px"><i style="width:${Math.min(100, thisN / g * 100)}%"></i></div>
+  <div class="months">${months.map(([k, c]) => `<div><b>${c || ''}</b><i class="${c >= g ? 'goal' : ''}" style="height:${(c / mx * 100).toFixed(0)}%"></i>${MON[Number(k.slice(5)) - 1].slice(0, 1)}</div>`).join('')}</div>
+  ${undated ? `<p class="sub" style="font-size:14px">${undated} ${undated === 1 ? 'book has' : 'books have'} no finish date yet, so ${undated === 1 ? 'it isn\'t' : 'they aren\'t'} counted by month. <button class="linky" data-act="go" data-h="library" data-f="nodate">Add dates</button></p>` : ''}`;
+}
+
+/* ---------- library ---------- */
+const STAR_ON = 'color:#f5a623;-webkit-text-fill-color:#f5a623;text-shadow:0 0 1px #c47f00', STAR_OFF = 'color:#d9c9ee;-webkit-text-fill-color:#d9c9ee';
+function starBtns(id, r) { r = Math.round(Number(r) || 0); return `<div class="stars" role="group" aria-label="Rating: ${r} of 5">${[1, 2, 3, 4, 5].map(v => `<button data-act="rate" data-id="${esc(id)}" data-v="${v}" class="${v <= r ? 'on' : ''}" style="${v <= r ? STAR_ON : STAR_OFF}" aria-label="${v} star${v > 1 ? 's' : ''}" aria-pressed="${v <= r}">${v <= r ? '★' : '☆'}</button>`).join('')}</div>`; }
+function coverStyle(b) { const t = T[worldList().find(w => w.id === slug(b.author))?.theme] || T.smalltown; return `background:linear-gradient(160deg,${t.g},${t.r[0]})`; }
+function renderLibrary() {
+  const qv = $('#q').value.trim().toLowerCase(), so = $('#sort').value, fi = $('#filt').value;
+  let bs = books().filter(b => !qv || (b.title + ' ' + b.author + ' ' + (b.series || '')).toLowerCase().includes(qv));
+  if (fi === 'unrated') bs = bs.filter(b => !b.rating); if (fi === 'nodate') bs = bs.filter(b => !b.finished); if (fi === '5') bs = bs.filter(b => Math.round(Number(b.rating) || 0) >= 5); if (fi === 'fav') bs = bs.filter(b => b.fav);
+  const cmp = { recent: (a, b) => bdate(b).localeCompare(bdate(a)) || a.title.localeCompare(b.title), title: (a, b) => a.title.localeCompare(b.title), author: (a, b) => a.author.localeCompare(b.author) || a.title.localeCompare(b.title), rating: (a, b) => (b.rating || 0) - (a.rating || 0), pages: (a, b) => (b.pages || 0) - (a.pages || 0) }[so];
+  bs.sort(cmp);
+  $('#libcount').textContent = `${bs.length} of ${books().length} books`;
+  $('#lib').innerHTML = bs.length ? bs.map(b => `<article class="bk"><div class="cover" style="${coverStyle(b)}">${esc(b.title)}</div><div>
+    <h3>${esc(b.title)}${b.fav ? ' <span style="color:#ff6fa5">♥</span>' : ''}</h3><div class="au">${esc(b.author)}${b.series ? ' · ' + esc(b.series) : ''}</div>${starBtns(b.id, b.rating)}
+    <div class="meta">${b.finished ? 'Finished ' + fmt(b.finished) : 'No finish date'}${b.started ? ' · started ' + fmt(b.started) : ''}${b.pages ? ' · ' + b.pages + ' pages' : ''}</div>
+    ${b.notes ? `<div class="meta" style="color:var(--ink)">“${esc(b.notes.length > 110 ? b.notes.slice(0, 110) + '…' : b.notes)}”</div>` : ''}
+    <button class="linky" data-act="edit-book" data-id="${esc(b.id)}">Edit</button></div></article>`).join('')
+    : `<div class="empty">${books().length ? 'No books match.' : 'No books yet. Add the first one you finished.'}</div>`;
+}
+
+/* ---------- TBR ---------- */
+function renderTBR() {
+  const ym = V.tbrMonth, items = Object.entries(S.tbr).map(([id, t]) => ({ id, ...t })).filter(t => t.month === ym).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
+  $('#tbr-title').textContent = monthName(ym);
+  $('#tbr-prog').textContent = items.length ? `${items.filter(t => t.done).length} of ${items.length} read` : '';
+  $('#tbrlist').innerHTML = items.length ? items.map(t => `<li class="${t.done ? 'done' : ''}"><button class="ck ${t.done ? 'on' : ''}" data-act="tbr-ck" data-id="${esc(t.id)}" aria-label="Mark ${esc(t.title)} read" aria-pressed="${!!t.done}">${t.done ? '✓' : ''}</button>
+    <span class="tt">${esc(t.title)}<small>${esc(t.author || '')}</small></span>${t.done ? '' : `<button class="linky" data-act="tbr-fin" data-id="${esc(t.id)}">Finished it</button>`}<button class="linky" data-act="tbr-del" data-id="${esc(t.id)}" aria-label="Remove">Remove</button></li>`).join('')
+    : `<li class="empty" style="display:block">Nothing planned for ${esc(monthName(ym))} yet. What's calling to you?</li>`;
+}
+
+/* ---------- challenges ---------- */
+const TPL = [
+  { name: 'BookTok Bingo', blurb: 'Fill the card with your favorite tropes. Free space in the middle!', kind: 'list', layout: 'bingo', color: 'pink', prompts: ['Enemies to lovers', 'Fake dating', 'Made me cry', 'Sports romance', 'Small town', 'Morally grey love interest', 'Forced proximity', 'Twist I didn\'t see coming', 'Friends to lovers', 'Under 300 pages', 'Book with a map', 'Romantasy', 'FREE SPACE', 'Second chance romance', 'Book set in summer', 'Thriller read in one day', 'Grumpy x sunshine', 'Debut author', 'Pink cover', 'Book everyone on BookTok loves', 'Murder mystery', 'Billionaire romance', 'Book from my TBR jar', 'Over 500 pages', 'Last book in a series'] },
+  { name: 'Read the Rainbow', blurb: 'One book for every color of cover.', kind: 'list', layout: 'bingo', color: 'yellow', prompts: ['Red cover', 'Orange cover', 'Yellow cover', 'Green cover', 'Blue cover', 'Purple cover', 'Pink cover', 'Black cover', 'White cover'] },
+  { name: 'A–Z Titles', blurb: 'A book whose title starts with every letter.', kind: 'list', layout: 'bingo', color: 'lilac', prompts: 'ABCDEFGHIJKLMNOPQRSTUVWXY'.split('').map(l => 'Title starting with ' + l) },
+  { name: '52 Books in a Year', blurb: 'One book a week, all year long. Watch the jar fill up.', kind: 'count', metric: 'books', goal: 52, layout: 'jar', color: 'blue' },
+  { name: 'Series Finisher', blurb: 'Finally finish the series you started.', kind: 'count', metric: 'custom', goal: 3, unit: 'series finished', color: 'mint' },
+  { name: 'TBR Takedown', blurb: 'Read books you already own before buying more.', kind: 'count', metric: 'custom', goal: 12, unit: 'books from my shelf', color: 'peach' },
+  { name: 'Trope a Month', blurb: 'A new trope every month of the year.', kind: 'list', layout: 'list', color: 'pink', prompts: ['January: enemies to lovers', 'February: second chance', 'March: fake dating', 'April: small town', 'May: forbidden love', 'June: beach read', 'July: sports romance', 'August: dark academia', 'September: friends to lovers', 'October: spooky mystery', 'November: found family', 'December: holiday romance'] },
+  { name: 'New Worlds Explorer', blurb: 'Read authors you have never read before. Each new world earns a stamp.', kind: 'count', metric: 'worlds', goal: 10, layout: 'stamps', color: 'lilac' },
+  { name: 'Trope Roulette', blurb: 'Spin for a trope, read a book with it, and watch the wheel shrink.', kind: 'list', layout: 'wheel', color: 'pink', prompts: ['Enemies to lovers', 'Fake dating', 'Grumpy x sunshine', 'Forced proximity', 'Friends to lovers', 'Second chance', 'Small town', 'Sports romance', 'Slow burn', 'Only one bed'] },
+  { name: 'Genre Wheel', blurb: 'Spin to pick the genre of your next read.', kind: 'list', layout: 'wheel', color: 'lilac', prompts: ['Romance', 'Romantasy', 'Thriller', 'Mystery', 'YA', 'Classic', 'Dystopian', 'Historical fiction', 'Nonfiction', 'Contemporary'] },
+  { name: 'TBR Countdown', blurb: 'Start at 20 and read your way down to zero.', kind: 'count', metric: 'custom', goal: 20, unit: 'TBR books', layout: 'down', color: 'peach' },
+  { name: '7-Day Readathon', blurb: 'As many books as you can in one week, starting today.', kind: 'count', metric: 'books', goal: 5, days: 7, layout: 'jar', color: 'pink' },
+  { name: '30-Day Reading Streak', blurb: 'Read every day for a month. Mark your days in the Garden tab.', kind: 'count', metric: 'streak', goal: 30, layout: 'stamps', color: 'mint' },
+  { name: 'Page Mountain', blurb: 'Climb from bronze to diamond, one page at a time.', kind: 'count', metric: 'pages', goal: 20000, layout: 'ladder', color: 'blue' }
+];
+const FORMATS = [['Checklist', 'A list of prompts to tick off', { kind: 'list', layout: 'list', prompts: ['First prompt', 'Second prompt'] }], ['Wheel challenge', 'Spin a wheel of your prompts; finished ones come off', { kind: 'list', layout: 'wheel', prompts: ['Prompt one', 'Prompt two', 'Prompt three', 'Prompt four'] }], ['Bingo card', 'A grid of squares to fill', { kind: 'list', layout: 'bingo', prompts: Array.from({ length: 9 }, (_, i) => 'Square ' + (i + 1)) }],
+  ['Counter', 'Count up to a goal with a progress bar', { kind: 'count', layout: 'bar', metric: 'books', goal: 10 }], ['Countdown', 'Start at a number and work down to 0', { kind: 'count', layout: 'down', metric: 'custom', goal: 10, unit: 'books' }],
+  ['Fill the jar', 'Watch a jar fill as you read', { kind: 'count', layout: 'jar', metric: 'books', goal: 12 }], ['Stamp card', 'Earn a stamp for every book, day or world', { kind: 'count', layout: 'stamps', metric: 'books', goal: 10 }],
+  ['Milestone ladder', 'Climb bronze, silver, gold and diamond', { kind: 'count', layout: 'ladder', metric: 'pages', goal: 10000 }], ['Readathon', 'A goal with start and end dates', { kind: 'count', layout: 'jar', metric: 'books', goal: 3, days: 7 }],
+  ['Streak goal', 'Read so many days in a row', { kind: 'count', layout: 'stamps', metric: 'streak', goal: 14 }]];
+function newCh(t) { const y = Number(today().slice(0, 4)); const add = n => { const d = new Date(); d.setDate(d.getDate() + n); return dkey(d); };
+  return { from: t.days ? today() : '', to: t.days ? add(t.days - 1) : '', name: t.name, blurb: t.blurb || '', kind: t.kind, layout: t.layout || (t.kind === 'count' ? 'bar' : 'list'), metric: t.metric || 'custom', goal: t.goal || 10, unit: t.unit || '', count: 0, year: y, color: t.color || 'pink', created: today(), prompts: (t.prompts || []).map(p => ({ t: p, done: p === 'FREE SPACE', book: '' })) }; }
+function chCard(id, c) { const p = chProgress(c); return `<button class="ch" style="--c:${COLORS[c.color] || COLORS.pink}" data-act="go" data-h="c-${esc(id)}"><h3>${esc(c.name)}</h3><p>${esc(c.blurb || '')}</p><div class="bar"><i style="width:${Math.min(100, p.n / p.of * 100)}%"></i></div><b style="font-size:14px">${c.layout === 'down' ? Math.max(0, p.of - p.n).toLocaleString() + ' ' + esc(p.unit) + ' to go' : p.n.toLocaleString() + ' / ' + p.of.toLocaleString() + ' ' + esc(p.unit)}${c.to ? ' · ' + daysLeft(c) : ''}</b></button>`; }
+function renderChallenges() {
+  renderWheel();
+  $('#tpls').innerHTML = TPL.map((t, i) => `<button class="tpl" data-act="tpl" data-i="${i}"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span></button>`).join('');
+  const cs = Object.entries(S.challenges).sort((a, b) => (b[1].created || '').localeCompare(a[1].created || ''));
+  $('#chs').innerHTML = cs.length ? cs.map(([id, c]) => chCard(id, c)).join('') : '<div class="empty">No challenges yet. Pick one above or dream one up.</div>';
+
+}
+function renderChallenge() {
+  if (V.spinning) return;
+  const id = V.cid, c = S.challenges[id], box = $('#chpage');
+  if (!c) { box.innerHTML = `<a href="#challenges" class="linky">‹ All challenges</a><div class="empty" style="margin-top:16px">${live || !db ? 'This challenge was deleted.' : 'Loading…'}</div>`; return; }
+  const p = chProgress(c), col = COLORS[c.color] || COLORS.pink, ps = c.prompts || [];
+  let body = '';
+  if (c.kind === 'list') {
+    const n = c.layout === 'bingo' ? Math.ceil(Math.sqrt(ps.length)) : 1;
+    const wheel = c.layout === 'wheel' ? chWheel(c) : '';
+    body = wheel + (c.layout === 'bingo' ? `<div class="bingo" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${ps.map((x, i) => `<button class="sq ${x.done ? 'on' : ''}" data-act="pr" data-i="${i}">${esc(x.t)}${x.book ? `<small>${esc(x.book)}</small>` : ''}</button>`).join('')}</div>`
+      : `<ul class="tl" style="margin-top:16px">${ps.map((x, i) => `<li class="${x.done ? 'done' : ''}"><button class="ck ${x.done ? 'on' : ''}" data-act="pr-ck" data-i="${i}" aria-pressed="${!!x.done}" aria-label="Done">${x.done ? '✓' : ''}</button><span class="tt">${esc(x.t)}<small>${esc(x.book || '')}</small></span><button class="linky" data-act="pr" data-i="${i}">Edit</button></li>`).join('')}</ul>`);
+    body += `<p class="sub" style="color:var(--soft);font-size:14px">${c.layout === 'bingo' ? 'Tap a square to tick it off and note which book you read.' : 'Tick prompts off as you go, and tap Edit to note which book you read.'} <button class="linky" data-act="pr-add">Add a prompt</button> ${c.layout === 'wheel' ? '' : ' · <button class="linky" data-act="wheel-go">Spin the wheel for a prompt</button>'}</p>`;
+  } else body = countBody(c, p, col);
+  box.innerHTML = `<a href="#challenges" class="linky">‹ All challenges</a><div class="card" style="margin-top:12px;border-top:10px solid ${col};--c:${col}">
+    <div class="row"><div><h2 style="font-size:clamp(28px,4vw,40px)">${esc(c.name)}</h2><p class="sub">${esc(c.blurb || '')}</p></div><button class="btn ghost sm" data-act="ch-edit">Edit</button></div>
+    <div class="bar" style="margin-top:16px;height:18px"><i style="width:${Math.min(100, p.n / p.of * 100)}%;background:${col}"></i></div><p style="margin:6px 0 0;font-weight:800">${p.n.toLocaleString()} / ${p.of.toLocaleString()} ${esc(p.unit)}${p.n >= p.of ? ' · complete!' : ''}${c.to ? ' · ' + daysLeft(c) : ''}</p>${body}</div>`;
+}
+
+/* ---------- wheel spinner ---------- */
+const DARES = ['Read a book in one sitting', 'Pick your next read by cover color', 'Read the shortest book on your TBR', 'Reread a five-star favorite', 'Read a book with a one-word title', 'Start a brand-new series', 'Read a book set somewhere you have never been', 'Visit your smallest world: read that author again', 'Read a book under 300 pages', 'Let a friend pick your next read', 'Read an author you have never read', 'Read the book that has been on your TBR longest'];
+const WCOL = ['#ffc8dd', '#cdb4f6', '#bde0fe', '#fff1a8', '#ffd6a5', '#b8e6c4'];
+function wheelSources() {
+  const src = [];
+  for (const [id, c] of Object.entries(S.challenges)) if (c.kind === 'list') { const left = (c.prompts || []).map((p, i) => ({ t: p.t, i })).filter((p, i) => !c.prompts[i].done); if (left.length >= 2) src.push({ k: 'c:' + id, label: c.name, items: left.map(p => ({ t: p.t, kind: 'pr', id, i: p.i })) }); }
+  const tb = Object.entries(S.tbr).filter(([, t]) => t.month === V.tbrMonth && !t.done);
+  if (tb.length >= 2) src.push({ k: 'tbr', label: 'My ' + monthName(V.tbrMonth) + ' TBR', items: tb.map(([id, t]) => ({ t: t.title, kind: 'tbr', id })) });
+  src.push({ k: 'dare', label: 'Reading dares', items: DARES.map(t => ({ t, kind: 'dare' })) });
+  src.push({ k: 'tpl', label: 'Pick a new challenge', items: TPL.map((t, i) => ({ t: t.name, kind: 'tpl', i })) });
+  return src;
+}
+function wheelSvg(items) {
+  const n = items.length, a = 360 / n, r = 100, fs = n > 18 ? 5.2 : n > 10 ? 6.4 : 7.6, max = n > 18 ? 16 : 20;
+  const pt = d => { const t = (d - 90) * Math.PI / 180; return [(r * Math.cos(t)).toFixed(2), (r * Math.sin(t)).toFixed(2)]; };
+  return items.map((it, i) => { const [x1, y1] = pt(i * a), [x2, y2] = pt((i + 1) * a), mid = (i + .5) * a, lab = it.t.length > max ? it.t.slice(0, max - 1) + '…' : it.t;
+    return `<path d="M0 0L${x1} ${y1}A${r} ${r} 0 ${a > 180 ? 1 : 0} 1 ${x2} ${y2}Z" fill="${WCOL[i % WCOL.length]}" stroke="#fff" stroke-width="1.2"/><text transform="${mid > 180 ? `rotate(${(mid + 90).toFixed(2)}) translate(${-(r - 6)} 0)` : `rotate(${(mid - 90).toFixed(2)}) translate(${r - 6} 0)`}" text-anchor="${mid > 180 ? 'start' : 'end'}" dominant-baseline="middle" font-size="${fs}" font-family="Nunito,sans-serif" font-weight="700" fill="#3b2a5c">${esc(lab)}</text>`; }).join('');
+}
+function renderWheel() {
+  const box = $('#wheelbox'); if (!box || V.spinning) return;
+  const src = wheelSources(), cur = src.find(x => x.k === V.wsrc) || src[0]; V.wsrc = cur.k;
+  box.innerHTML = `<div class="row"><div><h2 style="font-size:26px">Spin the wheel</h2><p class="sub">Can't decide? Let the wheel pick.</p></div>
+    <label class="fld" style="min-width:220px"><span class="sr" style="font-size:14px;font-weight:700">Spin for</span><select id="wsrc">${src.map(x => `<option value="${esc(x.k)}" ${x.k === cur.k ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label></div>
+    <div class="wheelwrap"><svg viewBox="-112 -118 224 230" class="wheel" role="img" aria-label="Spinning wheel with ${cur.items.length} options"><g id="wg" style="transform:rotate(${V.wrot || 0}deg)">${wheelSvg(cur.items)}</g><circle r="14" fill="#fff" stroke="#ff9cc8" stroke-width="3"/><path d="M-8 -116L8 -116L0 -98Z" fill="#d4458b"/></svg>
+    <div class="wres" id="wres">${V.wres ? V.wres : '<p class="sub">' + cur.items.length + ' options on the wheel.</p>'}</div></div>
+    <div class="acts" style="justify-content:center"><button class="btn" data-act="spin">Spin!</button></div>`;
+  $('#wsrc').onchange = e => { V.wsrc = e.target.value; V.wres = ''; renderWheel(); };
+}
+function spinWheel(n, g, res, rotKey, done) {
+  if (V.spinning || !g || n < 1) return;
+  const k = Math.floor(Math.random() * n), c = (k + .5) * 360 / n + (Math.random() - .5) * (300 / n), prev = V[rotKey] || 0;
+  V[rotKey] = prev + 360 * 5 + ((360 - c - (prev % 360)) % 360 + 360) % 360;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  V.spinning = true; res.innerHTML = '<p class="sub">Spinning…</p>';
+  g.style.transition = reduce ? 'none' : 'transform 4.2s cubic-bezier(.17,.67,.2,1)'; g.style.transform = `rotate(${V[rotKey]}deg)`;
+  setTimeout(() => { V.spinning = false; done(k); }, reduce ? 50 : 4300);
+}
+function spin() {
+  const cur = wheelSources().find(x => x.k === V.wsrc); if (!cur) return;
+  spinWheel(cur.items.length, $('#wg'), $('#wres'), 'wrot', k => {
+    const it = cur.items[k];
+    const act = it.kind === 'pr' ? `<button class="btn sm" data-act="wpr" data-id="${esc(it.id)}" data-i="${it.i}">Note the book I read</button><a class="btn ghost sm" href="#c-${esc(it.id)}">Open challenge</a>`
+      : it.kind === 'tbr' ? `<button class="btn sm" data-act="tbr-fin" data-id="${esc(it.id)}">I finished it</button>`
+      : it.kind === 'tpl' ? `<button class="btn sm" data-act="tpl" data-i="${it.i}">Start this challenge</button>` : '';
+    V.wres = `<p class="sub" style="margin:0">The wheel says…</p><h3 class="wwin">${esc(it.t)}</h3><div class="acts" style="justify-content:center">${act}</div>`;
+    $('#wres').innerHTML = V.wres;
+  });
+}
+function chWheel(c) {
+  const left = (c.prompts || []).map((p, i) => ({ t: p.t, i })).filter(p => !c.prompts[p.i].done), res = V.cwres?.[V.cid] || '';
+  if (!left.length) return `<div class="empty" style="margin-top:16px">Every slice is done. You finished the wheel!</div>`;
+  return `<div class="wheelwrap" style="margin-top:16px"><svg viewBox="-112 -118 224 230" class="wheel" role="img" aria-label="Challenge wheel with ${left.length} prompts left"><g id="cwg" style="transform:rotate(${V.cwrot || 0}deg)">${wheelSvg(left)}</g><circle r="14" fill="#fff" stroke="#ff9cc8" stroke-width="3"/><path d="M-8 -116L8 -116L0 -98Z" fill="#d4458b"/></svg>
+    <div class="wres" id="cwres">${res || `<p class="sub">${left.length} ${left.length === 1 ? 'prompt' : 'prompts'} left on the wheel. Finished ones come off.</p>`}</div></div>
+    <div class="acts" style="justify-content:center"><button class="btn" data-act="cspin">Spin!</button></div>`;
+}
+
+/* ---------- discover: new releases + suggestions ---------- */
+const daysUntil = d => { const [y, m, dd] = d.split('-').map(Number), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, dd) - t) / 864e5); };
+const relList = () => Object.entries(S.releases).map(([id, r]) => ({ id, ...r })).filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date));
+function renderReminders() {
+  const due = relList().filter(r => !r.dismissed && daysUntil(r.date) <= (Number(r.remind) || 7) && daysUntil(r.date) >= -14), box = $('#rem');
+  box.hidden = !due.length;
+  box.innerHTML = due.map(r => { const d = daysUntil(r.date); return `<div class="remi"><span><b>${esc(r.title)}</b>${r.author ? ' by ' + esc(r.author) : ''} ${d > 1 ? 'comes out in ' + d + ' days' : d === 1 ? 'comes out tomorrow' : d === 0 ? 'comes out today!' : 'is out now!'} <small>(${fmt(r.date)})</small></span><span class="acts" style="margin:0">${r.tbr ? '' : `<button class="btn sm" data-act="rel-tbr" data-id="${esc(r.id)}">Add to TBR</button>`}<button class="btn ghost sm" data-act="rel-ok" data-id="${esc(r.id)}">Got it</button></span></div>`; }).join('');
+}
+const GENRES = [['any', 'Anything'], ['romance', 'Romance'], ['fantasy', 'Fantasy & romantasy'], ['thriller', 'Thriller'], ['mystery', 'Mystery'], ['ya', 'YA'], ['contemporary', 'Contemporary'], ['dystopian', 'Dystopian'], ['classic', 'Classic']];
+const MOODS = ['any', 'cozy', 'funny', 'emotional', 'dark', 'twisty'], LENS = [['any', 'Any length'], ['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']];
+const normT = t => slug(String(t).replace(/\(.*?\)/g, '').replace(/[:\u2013\u2014].*$/, '').replace(/&/g, ' and ').replace(/\b(collector'?s|special|deluxe|illustrated) edition\b/gi, '').replace(/^\s*(the|a|an)\s+/i, '').trim());
+function sugPool() {
+  const read = new Set(books().map(b => normT(b.title))), sel = V.sel;
+  const want = sel.tropes || [];
+  const ok = (window.CATALOG || []).filter(([t, a, g, tr, mo, len]) => !read.has(normT(t)) && (sel.genre === 'any' || g === sel.genre) && (!want.length || want.some(x => tr.includes(x))) && (sel.mood === 'any' || mo.includes(sel.mood)) && (sel.len === 'any' || len === sel.len));
+  if (!want.length) return ok;
+  const score = b => want.filter(x => b[3].includes(x)).length, top = Math.max(0, ...ok.map(score));
+  return ok.filter(b => score(b) === top);
+}
+function renderDiscover() {
+  V.sel = V.sel || { genre: 'any', tropes: [], mood: 'any', len: 'any' };
+  const rl = relList(), tropes = [...new Set((window.CATALOG || []).flatMap(b => b[3]))].sort();
+  const chips = (k, opts) => `<div class="chiprow">${opts.map(([v, l]) => `<button class="pick ${V.sel[k] === v ? 'on' : ''}" data-act="sel" data-k="${k}" data-v="${esc(v)}" aria-pressed="${V.sel[k] === v}">${esc(l)}</button>`).join('')}</div>`;
+  $('#rel').innerHTML = rl.length ? rl.map(r => { const d = daysUntil(r.date); return `<li class="${d < 0 ? 'done' : ''}"><span class="rdate">${MON[Number(r.date.slice(5, 7)) - 1]}<b>${Number(r.date.slice(8))}</b></span><span class="tt">${esc(r.title)}<small>${esc(r.author || '')}${r.author ? ' · ' : ''}${d > 0 ? d + (d === 1 ? ' day' : ' days') + ' to go' : d === 0 ? 'Out today!' : 'Out now'} · reminder ${Number(r.remind) || 7} days before</small></span>${r.tbr ? '<span class="tag">On TBR</span>' : `<button class="linky" data-act="rel-tbr" data-id="${esc(r.id)}">Add to TBR</button>`}<button class="linky" data-act="rel-del" data-id="${esc(r.id)}">Remove</button></li>`; }).join('')
+    : '<li class="empty" style="display:block">No upcoming books yet. Add one you are waiting for.</li>';
+  const pool = sugPool(), cur = V.sug && pool.find(b => b[0] === V.sug);
+  $('#sug').innerHTML = `<div class="sgroup"><b>Genre</b>${chips('genre', GENRES)}</div><div class="sgroup"><b>Tropes <span class="sub" style="font-weight:600">(pick as many as you like)</span></b><div class="chiprow"><button class="pick ${V.sel.tropes.length ? '' : 'on'}" data-act="trope" data-v="" aria-pressed="${!V.sel.tropes.length}">Any trope</button>${tropes.map(t => `<button class="pick ${V.sel.tropes.includes(t) ? 'on' : ''}" data-act="trope" data-v="${esc(t)}" aria-pressed="${V.sel.tropes.includes(t)}">${esc(t[0].toUpperCase() + t.slice(1))}</button>`).join('')}</div></div>
+    <div class="sgroup"><b>Mood</b>${chips('mood', MOODS.map(m => [m, m === 'any' ? 'Any mood' : m[0].toUpperCase() + m.slice(1)]))}</div><div class="sgroup"><b>Length</b>${chips('len', LENS)}</div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn" data-act="suggest">Suggest a book</button><button class="btn ghost" data-act="suggest-tbr">Pick from my TBR</button><span class="sub" style="align-self:center">${pool.length} ${pool.length === 1 ? 'book matches' : 'books match'}${V.sel.tropes.length > 1 && pool.length ? ' (best matches first: ' + Math.max(...pool.map(b => V.sel.tropes.filter(x => b[3].includes(x)).length)) + ' of your ' + V.sel.tropes.length + ' tropes)' : ''}</span></div>
+    <div id="sugout">${V.sugMsg ? `<div class="empty">${esc(V.sugMsg)}</div>` : cur ? `<div class="sugcard"><div class="cover" style="background:linear-gradient(160deg,#ffd6e8,#cdb4f6)">${esc(cur[0])}</div><div><p class="sub" style="margin:0">Your next read could be…</p><h3>${esc(cur[0])}</h3><div class="au">${esc(cur[1])}</div><p>${esc(cur[6])}</p><div class="chiprow">${[...cur[3], ...cur[4], cur[5]].map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="acts" style="justify-content:flex-start"><button class="btn sm" data-act="sug-tbr">Add to my ${esc(monthName(today().slice(0, 7)))} TBR</button><button class="btn ghost sm" data-act="suggest">Another one</button></div></div></div>` : ''}</div>`;
+}
+const addTbr = (title, author, month) => put('tbr', uid(), { month: month || today().slice(0, 7), title, author: author || '', done: false, at: new Date().toISOString() });
+
+/* ---------- Goodreads import ---------- */
+function parseCSV(text) {
+  const rows = [], row = [], push = () => { rows.push(row.splice(0)); }; let f = '', q = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; push(); } else f += ch; }
+  if (f || row.length) { row.push(f); push(); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+const grDate = d => { const m = String(d || '').match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/); return m ? m[1] + '-' + pad(m[2]) + '-' + pad(m[3]) : ''; };
+async function importGoodreads(text, withTbr) {
+  const rows = parseCSV(text.replace(/^﻿/, '')); if (rows.length < 2) throw 0;
+  const h = rows[0].map(x => x.trim()), col = n => h.indexOf(n);
+  if (col('Title') < 0 || col('Author') < 0) throw 0;
+  const get = (r, n) => col(n) >= 0 ? String(r[col(n)] || '').trim() : '';
+  const have = new Map(books().map(b => [normT(b.title), b])), tbrHave = new Set(Object.values(S.tbr).map(t => normT(t.title)));
+  let added = 0, updated = 0, tbrAdded = 0;
+  for (const r of rows.slice(1)) {
+    const shelf = get(r, 'Exclusive Shelf') || 'read', raw = get(r, 'Title'); if (!raw) continue;
+    const m = raw.match(/^(.*?)\s*\(([^()]*?),?\s*#\s*([\d.]+)\)\s*$/), title = (m ? m[1] : raw).trim(), series = m ? `${m[2].replace(/,\s*$/, '').trim()} #${m[3]}` : '';
+    const author = get(r, 'Author').replace(/\s+/g, ' '), rating = Math.min(5, Number(get(r, 'My Rating')) || 0), pages = Number(get(r, 'Number of Pages')) || 0, fin = grDate(get(r, 'Date Read')), add = grDate(get(r, 'Date Added')) || today();
+    if (shelf === 'read') {
+      const ex = have.get(normT(title));
+      if (ex) { const n = { ...S.books[ex.id] }; let ch = false;
+        if (rating && !n.rating) { n.rating = rating; ch = true; } if (fin && !n.finished) { n.finished = fin; ch = true; } if (pages && !n.pages) { n.pages = pages; ch = true; } if (series && !n.series) { n.series = series; ch = true; }
+        if (ch) { await put('books', ex.id, n); updated++; } }
+      else { const id = uid(); await put('books', id, { title, author, pages, series, added: add, started: '', finished: fin, rating, notes: '', fav: false }); have.set(normT(title), { id }); added++; }
+    } else if (shelf === 'to-read' && withTbr && !tbrHave.has(normT(title))) { await put('tbr', uid(), { month: today().slice(0, 7), title, author, done: false, at: new Date().toISOString() }); tbrHave.add(normT(title)); tbrAdded++; }
+  }
+  return { added, updated, tbrAdded };
+}
+function openImport() {
+  openM(`<h2>Import from Goodreads</h2><div class="fld"><p style="margin:0">Bring in your Goodreads books with their star ratings, dates read and page counts.</p>
+    <ol style="margin:0;padding-left:20px;line-height:1.7"><li>On goodreads.com, go to <b>My Books</b>, then <b>Import and export</b> (under Tools on the left).</li><li>Click <b>Export Library</b> and download the file when it's ready.</li><li>Choose that file below.</li></ol>
+    <p class="sub" style="margin:0;font-size:14px">Books already in your tracker get their missing ratings, dates and pages filled in. Nothing you already set is overwritten.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="gr-tbr" style="width:20px;height:20px"> Also add my Want to Read shelf to this month's TBR</label>
+    <label>Goodreads export file (.csv)<input type="file" id="gr-file" accept=".csv,text/csv"></label><div id="gr-msg" role="status"></div>
+    <div class="acts"><button class="btn ghost" data-act="close">Close</button></div></div>`, m => {
+    m.querySelector('#gr-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; const msg = m.querySelector('#gr-msg'); msg.className = 'newb'; msg.textContent = 'Importing…';
+      try { const r = await importGoodreads(await f.text(), m.querySelector('#gr-tbr').checked); msg.textContent = `Done! ${r.added} new ${r.added === 1 ? 'book' : 'books'} added, ${r.updated} updated${r.tbrAdded ? ', ' + r.tbrAdded + ' added to your TBR' : ''}. New authors got their own worlds.`; }
+      catch (err) { msg.textContent = 'That file doesn’t look like a Goodreads export. Make sure it’s the .csv file from Export Library.'; } };
+  });
+}
+
+/* ---------- customize: colors, font, name ---------- */
+const PAL = {
+  pink: { n: 'Pink pastel', bg: ['#ffe6f2', '#f7eaff', '#fff3e8'], hd: ['#ffbfdc', '#e6d2ff', '#fff0c2'], card: '#fffafd', tint: '#fff0f7', line: '#ffd3e7', ac: ['#ff9cc8', '#ffb8d9'], deep: '#8e2f6e', ink: '#4a2650', soft: '#8a6a98', ch: ['#ffd6e8', '#e9dcff', '#d6ecff', '#fff3bf', '#d9f5e4'], sky: ['#e6d9ff', '#ffd9ec', '#fff2c6'], bt: '#4a1035' },
+  lavender: { n: 'Lavender dream', bg: ['#f1e8ff', '#ffeaf6', '#eef2ff'], hd: ['#d9c4ff', '#ffd6ec', '#d6e6ff'], card: '#fdfaff', tint: '#f4ecff', line: '#e2d3fb', ac: ['#b99bf2', '#d4c0fb'], deep: '#5b3a9e', ink: '#3b2a5c', soft: '#7a6a99', ch: ['#e9dcff', '#ffd6ec', '#d6e6ff', '#f3e6ff', '#e0f0ff'], sky: ['#e1d4ff', '#f6dcff', '#dce9ff'], bt: '#2e1a5c' },
+  ocean: { n: 'Ocean breeze', bg: ['#e4f3ff', '#eaf9f6', '#f3f0ff'], hd: ['#bfe1ff', '#c9f2ea', '#e2dcff'], card: '#fafdff', tint: '#edf7ff', line: '#cfe6fb', ac: ['#7cc4f2', '#a8dcf9'], deep: '#2c6a9a', ink: '#23405c', soft: '#5f7d96', ch: ['#d6ecff', '#d4f5ec', '#e6e0ff', '#e0f4ff', '#fdf3d6'], sky: ['#cfe9ff', '#d8f5ef', '#e8e2ff'], bt: '#0f3554' },
+  mint: { n: 'Mint garden', bg: ['#e6f8ee', '#fff8e6', '#eef7ff'], hd: ['#c3ecd3', '#fff0bf', '#d3ecff'], card: '#fbfffc', tint: '#eefaf2', line: '#cfeedc', ac: ['#7fd3a4', '#a8e4c2'], deep: '#2f7a52', ink: '#24443a', soft: '#5d8272', ch: ['#d9f5e4', '#fff3bf', '#d6ecff', '#ffe0ea', '#e9f7d4'], sky: ['#d4f3e2', '#fff3d1', '#dcefff'], bt: '#0f3d26' },
+  peach: { n: 'Peach sunset', bg: ['#fff0e6', '#ffe6ee', '#fff8e0'], hd: ['#ffd0b5', '#ffc2d6', '#ffe9a8'], card: '#fffbf8', tint: '#fff2ea', line: '#ffdcc7', ac: ['#ffad85', '#ffc7a8'], deep: '#a8492b', ink: '#4d2b22', soft: '#91685c', ch: ['#ffe0cf', '#ffd6e3', '#fff0c2', '#ffe8dc', '#f3e6ff'], sky: ['#ffe1cf', '#ffd5e3', '#fff0c4'], bt: '#4d1c0c' },
+  honey: { n: 'Butter & honey', bg: ['#fff9e0', '#fff1e6', '#f3f8e6'], hd: ['#ffeaa0', '#ffd9b8', '#e4f2c4'], card: '#fffef8', tint: '#fff9e6', line: '#f7e7a8', ac: ['#f5c84c', '#f9da86'], deep: '#8a6510', ink: '#4a3c18', soft: '#8a7a4e', ch: ['#fff3bf', '#ffe3cc', '#e8f4cf', '#fff8d9', '#ffe6ee'], sky: ['#fff3c4', '#ffe5cc', '#eaf5d0'], bt: '#3d2c00' },
+  autumn: { n: 'Cozy autumn', bg: ['#f8ece0', '#f3e6ea', '#efe9dc'], hd: ['#f0c9a0', '#e8b8b8', '#e6d5a8'], card: '#fffaf5', tint: '#fbf1e8', line: '#ecd6c2', ac: ['#d98a5f', '#e6a77f'], deep: '#7a3e1f', ink: '#3e2a1e', soft: '#7d6655', ch: ['#f3dcc3', '#ecd0d0', '#efe3c0', '#e3dcc8', '#f0d6c4'], sky: ['#f3dcc3', '#ecd0d0', '#efe3c0'], bt: '#ffffff' },
+  sleek: { n: 'Bookshelf', bg: ['#f2f0eb', '#ece8e0', '#f3f1ec'], hd: ['#1a1e23', '#22282f', '#2b2f33'], hdInk: '#f3ece0', card: '#fbfaf7', tint: '#f3efe8', line: '#ddd6ca', ac: ['#b8743a', '#c98d55'], deep: '#2a3a4f', ink: '#22262b', soft: '#6b665e', ch: ['#ece6db', '#e6e3dc', '#e3e6df', '#ebe2d6', '#e2e5ea'], sky: ['#e8e3da', '#efebe4', '#e4dfd5'], bt: '#ffffff', base: 'spine', filter: 'saturate(.8) sepia(.12)', tag: 'Every author earns a spine on the shelf.' },
+  academia: { n: 'Dark academia', dark: true, bg: ['#2a211b', '#30251e', '#241c17'], hd: ['#3b2a20', '#4a2f27', '#2f3a2c'], hdInk: '#f1e6d2', card: '#3a2e25', tint: '#43352a', line: '#5c4836', ac: ['#9e3d34', '#b5574a'], deep: '#e6c98f', ink: '#efe4cf', soft: '#bfa98c', ch: ['#4a3426', '#3f3a2a', '#33402f', '#4a2f2c', '#3a3340'], sky: ['#2f2620', '#3a2c22', '#2a2f26'], bt: '#f7eedd', base: 'shelf', filter: 'sepia(.28) saturate(.95) brightness(.97)', tag: 'Every author is a wing of the library. Light a candle and keep reading.' },
+  cottage: { n: 'Cottagecore', bg: ['#f6f1e4', '#eef3e4', '#f8ece6'], hd: ['#dfe8cf', '#f3dcd3', '#f5ead0'], card: '#fffdf7', tint: '#f4f0e2', line: '#e2dcc4', ac: ['#9cb887', '#b9cfa6'], deep: '#7a4f4f', ink: '#3f3a2c', soft: '#7d7560', ch: ['#e7efd9', '#f6e0d9', '#f6edd2', '#e5e9f0', '#efe3ef'], sky: ['#eef3e0', '#f6e6df', '#f7efd6'], bt: '#2f3a22', base: 'stump', filter: 'saturate(.92) sepia(.06)', tag: 'Every author is a little garden. Tend it one book at a time.' },
+  midnight: { n: 'Midnight', bg: ['#1e1a33', '#261d3f', '#1d1f38'], hd: ['#3a2a5e', '#4a2d5a', '#2a3460'], card: '#2b2448', tint: '#332a55', line: '#463a70', ac: ['#ff9cc8', '#c9a8ff'], deep: '#ffc2df', ink: '#f3ecff', soft: '#bdb0dc', ch: ['#4a2d52', '#3a2f68', '#2b3b66', '#4a4030', '#2b4a40'], sky: ['#221d44', '#2e2357', '#1f2a50'], bt: '#2a0f22' }
+};
+const FONTS = { rounded: ['Rounded', 'Fredoka'], elegant: ['Elegant', 'Playfair Display'], handwritten: ['Handwritten', 'Caveat'], classic: ['Classic', 'Lora'], modern: ['Modern', 'Space Grotesk'], scholarly: ['Scholarly', 'EB Garamond'], storybook: ['Storybook', 'Cormorant Garamond'], slab: ['Slab', 'Bitter'] };
+let TAG0 = null;
+const svgu = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`, SVG = 'xmlns="http://www.w3.org/2000/svg"';
+const DECO = {
+  sleek: () => { const lamp = svgu(`<svg ${SVG} width="520" height="200"><g fill="none" stroke="#c98d55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 190h120M130 190V70l40-30M160 30l40 10l-10 30l-40-10z"/><path d="M182 72l-8 24M182 72l14 20" stroke-opacity=".35"/>
+<path d="M240 190h150"/><rect x="250" y="168" width="130" height="22" rx="2"/><rect x="262" y="146" width="110" height="22" rx="2"/><rect x="244" y="124" width="120" height="22" rx="2"/><path d="M262 157h40M256 135h30M262 179h50" stroke-opacity=".5"/>
+<path d="M420 150h40v34a8 8 0 0 1-8 8h-24a8 8 0 0 1-8-8z"/><path d="M460 158c12 0 12 20 0 20"/><path d="M432 140c-4-8 4-10 0-18M446 140c-4-8 4-10 0-18" stroke-opacity=".45"/></g>
+<path d="M170 70l20 40H150z" fill="#c98d55" fill-opacity=".08"/></svg>`),
+      rule = svgu(`<svg ${SVG} width="60" height="8"><path d="M0 4H60" stroke="#b8743a" stroke-width="2"/><path d="M0 7H60" stroke="#b8743a" stroke-opacity=".35"/></svg>`),
+      weave = svgu(`<svg ${SVG} width="6" height="6"><path d="M0 6L6 0" stroke="#d9d3c7" stroke-width=".6"/></svg>`);
+    return `body{background:${weave},linear-gradient(180deg,#f2f0eb,#ece8e0 50%,#f3f1ec) fixed}
+.top{background:${lamp} right 4% bottom/420px auto no-repeat,radial-gradient(circle at 78% 30%,rgba(201,141,85,.16),transparent 40%),linear-gradient(120deg,#1a1e23,#22282f 55%,#2b2f33);border-bottom:4px solid #b8743a}.top h1{letter-spacing:.01em;font-weight:700}
+.chip{background:#2b2f33!important;color:#efe7da!important;border:1px solid #3d424a!important;border-left:4px solid #b8743a!important;border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.25)}.chip span{color:#b9ad9c}.chip b{color:#e8c49a}
+nav a[aria-current]{box-shadow:inset 0 -3px 0 #b8743a}.card{border-radius:6px;border:1px solid #ddd6ca;background:#fbfaf7;box-shadow:0 10px 26px rgba(40,34,28,.08)}
+.card h2{text-transform:uppercase;letter-spacing:.06em;font-size:1.05em}.card h2::after{content:'';display:block;width:60px;height:8px;margin-top:8px;background:${rule} left/60px 8px no-repeat}
+.btn{border-radius:4px;background:#b8743a;box-shadow:0 4px 10px rgba(120,70,30,.25);color:#fff;letter-spacing:.02em}.btn.ghost{background:#fbfaf7;color:#22282f;box-shadow:inset 0 0 0 1px #c9c0b2}.top .btn.ghost{background:#2b2f33;color:#efe7da;box-shadow:inset 0 0 0 1px #4a4f57}
+.bk,.tpl,.ch,.tl li{border-radius:6px;border:1px solid #ddd6ca}.bk{box-shadow:0 6px 16px rgba(40,34,28,.05)}.cover{border-radius:2px 4px 4px 2px}
+.sky,.nest{border-radius:8px}.isle .lb{border-radius:4px;border:1px solid #ddd6ca;background:rgba(251,250,247,.96)}.pick{border-radius:4px}.pick.on{box-shadow:0 3px 8px rgba(184,116,58,.3)}.mapq,.ctrl input,.ctrl select{border-radius:4px}.empty{border-color:#c9c0b2}`; },
+  academia: () => { const dam = svgu(`<svg ${SVG} width="56" height="56"><path d="M28 0L56 28L28 56L0 28Z" fill="none" stroke="#e6c98f" stroke-opacity=".06"/><path d="M28 18l3 10-3 10-3-10z" fill="#e6c98f" fill-opacity=".05"/></svg>`),
+      SP = ['#7e2a24', '#33402f', '#8a6a45', '#3a3340', '#5c2b2b', '#2f3a4a', '#6b5338', '#4a3a24', '#9e3d34', '#3d4a35'],
+      books = (x0, y, w, seed) => { let x = x0, o = ''; for (let k = 0; x < x0 + w - 8; k++) { const bw = 7 + ((k * 7 + seed) % 6), bh = 30 + ((k * 13 + seed) % 12), c = SP[(k + seed) % SP.length]; if ((k + seed) % 9 === 4) { o += `<rect x="${x + 2}" y="${y - bh + 4}" width="${bw}" height="${bh - 4}" fill="${c}" transform="rotate(14 ${x + 2} ${y})"/>`; x += bw + 10; continue; } o += `<rect x="${x}" y="${y - bh}" width="${bw}" height="${bh}" fill="${c}"/><rect x="${x}" y="${y - bh + 5}" width="${bw}" height="1.4" fill="#e6c98f" fill-opacity=".7"/><rect x="${x}" y="${y - 8}" width="${bw}" height="1.2" fill="#e6c98f" fill-opacity=".5"/>`; x += bw + 1; } return o; },
+      case_ = (x, w) => `<rect x="${x}" y="8" width="${w}" height="232" fill="#2a1d15"/><rect x="${x}" y="8" width="${w}" height="232" fill="none" stroke="#6b4a30" stroke-width="5"/><path d="M${x - 4} 8h${w + 8}" stroke="#8a6a45" stroke-width="6"/>${[62, 114, 166, 218].map((y, r) => books(x + 6, y, w - 12, x + r * 5) + `<rect x="${x + 2}" y="${y}" width="${w - 4}" height="5" fill="#6b4a30"/>`).join('')}`,
+      lib = svgu(`<svg ${SVG} width="900" height="240" viewBox="0 0 900 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b1f18" stop-opacity="1"/><stop offset=".42" stop-color="#2b1f18" stop-opacity="0"/></linearGradient><radialGradient id="l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>
+${case_(300, 150)}
+<path d="M480 240V96a70 70 0 0 1 140 0V240z" fill="#1b2233"/><path d="M480 240V96a70 70 0 0 1 140 0V240z" fill="none" stroke="#6b4a30" stroke-width="8"/><path d="M550 26V240M480 140h140M480 190h140" stroke="#6b4a30" stroke-width="3"/>
+<path d="M590 70a16 16 0 1 0 14 20a12 12 0 1 1-14-20z" fill="#efe4cf" fill-opacity=".9"/>${[[506, 60, 1.4], [528, 104, 1], [570, 120, 1.2], [600, 160, 1], [512, 170, 1.3], [536, 46, 1], [604, 118, .9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#efe4cf"/>`).join('')}
+<rect x="470" y="226" width="160" height="10" fill="#6b4a30"/>
+${case_(650, 150)}
+<path d="M455 0V64" stroke="#8a6a45" stroke-width="2"/><circle cx="455" cy="98" r="60" fill="url(#l)"/><path d="M437 64h36l8 22h-52z" fill="#b08a4a"/><path d="M429 86h52" stroke="#e6c98f" stroke-width="2"/><ellipse cx="455" cy="90" rx="10" ry="4" fill="#ffe39a"/>
+<circle cx="830" cy="190" r="28" fill="url(#l)"/><path d="M816 236h28l-4-10h-20z" fill="#b08a4a"/><rect x="823" y="190" width="14" height="36" rx="2" fill="#efe4cf"/><path d="M830 172c6 8 6 14 0 18c-6-4-6-10 0-18z" fill="#ffcf6b"/>
+<rect x="0" y="0" width="900" height="240" fill="url(#g)"/></svg>`),
+      flour = svgu(`<svg ${SVG} width="120" height="10"><path d="M2 5H46M74 5H118" stroke="#e6c98f" stroke-opacity=".7"/><path d="M50 5c4-5 8-5 10 0c2 5 6 5 10 0c-4-5-8-5-10 0c-2 5-6 5-10 0z" fill="#e6c98f" fill-opacity=".8"/></svg>`),
+      corner = svgu(`<svg ${SVG} width="34" height="34"><path d="M3 31V12Q3 3 12 3H31" fill="none" stroke="#e6c98f" stroke-opacity=".75" stroke-width="1.5"/><path d="M8 26V14Q8 8 14 8H26" fill="none" stroke="#e6c98f" stroke-opacity=".35"/><circle cx="12" cy="12" r="2.2" fill="#e6c98f" fill-opacity=".8"/></svg>`),
+      cases = svgu(`<svg ${SVG} width="180" height="240" viewBox="0 0 180 240"><rect width="180" height="240" fill="#1f1712"/>${[50, 100, 150, 200].map((y, r) => books(8, y, 164, 3 + r * 7) + `<rect x="0" y="${y}" width="180" height="5" fill="#4a3424"/>`).join('')}</svg>`),
+      stars = svgu(`<svg ${SVG} width="140" height="140">${[[20, 30, 1], [90, 14, 1.3], [60, 80, .9], [120, 64, 1.1], [34, 118, 1.2], [104, 120, .8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#efe4cf" fill-opacity=".5"/>`).join('')}</svg>`);
+    return `body{background:radial-gradient(ellipse at 50% -10%,rgba(255,207,107,.10),transparent 55%),${dam},linear-gradient(180deg,#241c17,#2a211b 45%,#1f1813) fixed}
+.top{background:${lib} right bottom/auto 100% no-repeat,linear-gradient(120deg,#2b1f18,#2b1f18);border-bottom:3px double #8a6a45;min-height:180px}.top .btn.ghost{background:#2a1f18}.top h1{font-style:italic;font-size:2.4em;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 24px rgba(255,207,107,.25)}.top h1::after{content:'';display:block;width:160px;height:10px;margin-top:6px;background:${flour} left/120px 10px no-repeat}
+.chip{background:linear-gradient(160deg,#4a3426,#3a2a20)!important;border:1px solid #8a6a45!important;box-shadow:inset 0 0 0 3px #3a2a20,inset 0 0 0 4px rgba(230,201,143,.35),0 6px 14px rgba(0,0,0,.3)!important;color:#efe4cf;border-radius:8px}.chip b{color:#e6c98f}
+.card{position:relative;border-radius:6px;background:${corner} left 6px top 6px/34px no-repeat,linear-gradient(165deg,#3a2e25,#33281f);border:1px solid #6b5338;box-shadow:inset 0 0 0 5px #3a2e25,inset 0 0 0 6px rgba(230,201,143,.28),0 16px 34px rgba(0,0,0,.35)}
+.card::after{content:'';position:absolute;right:6px;bottom:6px;width:34px;height:34px;background:${corner} center/34px no-repeat;transform:rotate(180deg);pointer-events:none}
+.card h2{text-align:center;font-variant:small-caps;letter-spacing:.06em}.card h2::after{content:'';display:block;height:10px;margin:6px auto 0;width:120px;background:${flour} center/120px 10px no-repeat}
+.btn{border-radius:6px;background:linear-gradient(135deg,#7e2a24,#9e3d34 55%,#b5574a);box-shadow:inset 0 0 0 1px rgba(230,201,143,.5),0 6px 14px rgba(0,0,0,.35);color:#f7eedd}.btn.ghost{background:transparent;color:#e6c98f;box-shadow:inset 0 0 0 1px #8a6a45}
+.bk{border-radius:6px;background:linear-gradient(165deg,#3f3127,#352920)!important;border:1px solid #5c4836;box-shadow:inset 0 0 0 3px #3a2e25,inset 0 0 0 4px rgba(230,201,143,.18)}.tpl,.tl li,.ch{border-radius:6px;border:1px solid #5c4836}
+.cover{box-shadow:inset 4px 0 0 rgba(0,0,0,.25),0 6px 12px rgba(0,0,0,.4);border-radius:2px 5px 5px 2px}
+.sky,.nest{background:${cases} left top/120px auto repeat-y,${cases} right top/120px auto repeat-y,${stars},radial-gradient(circle at 50% 45%,rgba(255,207,107,.18),transparent 50%),linear-gradient(180deg,#1c1612,#2a211b);box-shadow:inset 0 0 0 1px #6b5338,inset 0 0 0 6px #241c17,inset 0 0 0 7px rgba(230,201,143,.25),inset 120px 0 60px -40px rgba(0,0,0,.55),inset -120px 0 60px -40px rgba(0,0,0,.55);border-radius:10px}
+.isle .lb{background:rgba(42,33,27,.94);color:#efe4cf;border:1px solid #6b5338;border-radius:4px}.isle .lb b{color:#e6c98f}nav a[aria-current]{box-shadow:inset 0 -2px 0 #e6c98f}.pick{border-radius:6px}.empty{border-color:#8a6a45}
+.threads path{stroke:#e6c98f!important;stroke-opacity:.35}`; },
+  cottage: () => { const spr = svgu(`<svg ${SVG} width="96" height="96"><g opacity=".4"><circle cx="20" cy="20" r="3.2" fill="#f2b8b8"/><circle cx="20" cy="20" r="1.3" fill="#f5d77a"/><path d="M23 24q6 3 8 9" stroke="#9cb887" fill="none"/><ellipse cx="30" cy="29" rx="3.4" ry="1.6" fill="#9cb887" transform="rotate(40 30 29)"/><circle cx="68" cy="64" r="2.8" fill="#c8b6e2"/><circle cx="68" cy="64" r="1.1" fill="#f5d77a"/><path d="M64 68q-5 3-6 9" stroke="#9cb887" fill="none"/><ellipse cx="58" cy="76" rx="3" ry="1.4" fill="#9cb887" transform="rotate(-50 58 76)"/></g></svg>`),
+      vine = svgu(`<svg ${SVG} width="300" height="40"><path d="M0 30Q37 14 75 28T150 28T225 28T300 30" stroke="#8fae78" stroke-width="2" fill="none"/>${[[20, 22, 25], [60, 24, -30], [100, 22, 20], [140, 26, -25], [180, 22, 30], [220, 24, -20], [262, 22, 25]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="2.6" fill="#a9c493" transform="rotate(${r} ${x} ${y})"/>`).join('')}${[[40, 26, '#f2b8b8'], [118, 30, '#fff'], [196, 26, '#c8b6e2'], [276, 30, '#f2b8b8']].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><circle cx="-3" r="2.6" fill="${c}"/><circle cx="3" r="2.6" fill="${c}"/><circle cy="-3" r="2.6" fill="${c}"/><circle cy="3" r="2.6" fill="${c}"/><circle r="1.6" fill="#f5d77a"/></g>`).join('')}</svg>`),
+      cloud = svgu(`<svg ${SVG} width="420" height="200"><g fill="#fff" fill-opacity=".7"><ellipse cx="80" cy="50" rx="44" ry="14"/><ellipse cx="104" cy="40" rx="26" ry="14"/><ellipse cx="320" cy="140" rx="50" ry="15"/><ellipse cx="300" cy="130" rx="26" ry="14"/></g></svg>`);
+    return `body{background:${spr},linear-gradient(180deg,#f6f1e4,#eef3e4 45%,#f8ece6) fixed}
+.top{background:${vine} left bottom/300px 40px repeat-x,radial-gradient(circle at 85% 20%,rgba(255,255,255,.6),transparent 40%),linear-gradient(120deg,#dfe8cf,#f3dcd3 55%,#f5ead0)}.top h1{font-style:italic}nav{padding-bottom:6px}
+.chip{background:#fffdf7!important;border:2px dashed #c9d8b6!important;border-radius:18px}.chip:nth-child(2n){border-color:#e9c2b8!important}
+.card{border-radius:26px;background:linear-gradient(170deg,#fffdf7,#f7f2e4);border:1px solid #e2dcc4;outline:2px dashed #dfe6cf;outline-offset:-10px;box-shadow:0 14px 30px rgba(110,100,60,.10)}.card h2::before{content:'✿ ';color:#e3a6a6}
+.btn{border-radius:999px;background:linear-gradient(135deg,#8fae78,#a9c493 60%,#c3d8b0);box-shadow:0 6px 14px rgba(120,150,100,.3);color:#24301a}.btn.ghost{background:#fffdf7;box-shadow:inset 0 0 0 2px #e9c2b8;color:#5a4a3a}
+.bk{border-radius:20px;border:1px solid #e2dcc4;outline:1.5px dashed rgba(156,184,135,.6);outline-offset:-6px}.lib .bk:nth-child(odd){background:#fbf6ea!important}.lib .bk:nth-child(even){background:#fdf3ef!important}.tpl,.tl li,.ch{border-radius:18px}
+.sky,.nest{background:${cloud},${spr},linear-gradient(180deg,#eef3e0,#f6e6df 60%,#f7efd6);box-shadow:inset 0 0 0 2px #fff,0 12px 28px rgba(110,100,60,.12);border-radius:30px}
+.isle .lb{background:rgba(255,253,247,.95);border:1.5px dashed #c9d8b6;border-radius:14px}.empty{border-color:#c9d8b6;background:#fbf8ee}.threads path{stroke:#8fae78!important;stroke-opacity:.5}`; }
+};
+let themeKey = '';
+function applyTheme(over) {
+  const m = { ...(S.settings.main || {}), ...(over || {}) }, t = { ...(PAL[m.theme] || PAL.pink) }, f = (FONTS[m.font] || FONTS.rounded)[1];
+  if (m.accent) t.ac = [m.accent, `color-mix(in srgb,${m.accent} 60%,#fff)`];
+  const key = JSON.stringify([t, f, m.title]); if (key === themeKey) return; themeKey = key;
+  const ttl = String(m.title || '').trim() || 'Reading Worlds'; const h1 = $('.top h1'); if (h1) h1.textContent = ttl; document.title = ttl;
+  const c = t.ch, dark = m.theme === 'midnight' || !!t.dark, hi = t.hdInk || t.ink;
+  const tp = $('.top p'); if (tp) { if (TAG0 == null) TAG0 = tp.textContent; tp.textContent = m.tagline || t.tag || TAG0; }
+  const nb = t.base || 'island'; if (BASE.v !== nb) { BASE.v = nb; V._rebase = true; }
+  const nl = $('#nav a[href="#worlds"]'); if (nl) nl.textContent = nb === 'spine' ? 'Bookshelf' : 'Worlds'; document.body.classList.toggle('spinemode', nb === 'spine'); const nwb = $('[data-act=new-world]'); if (nwb) nwb.textContent = nb === 'spine' ? 'Add an author' : 'Make a world'; const mq = $('#mapq'); if (mq) mq.placeholder = nb === 'spine' ? 'Find an author or book' : 'Find a world or author';
+  const sharp = t.shape === 'sharp' ? `.card,.bk,.ch,.tpl,.sky,.nest,.sugcard,.tl li,.empty,#mb,.chip,.sq,.rung,.draft,.remi,.ai,.treebox,.newb{border-radius:6px}.cover{border-radius:2px 4px 4px 2px}.btn,.pick,.mapq,.ctrl input,.ctrl select,.fld input,.fld select,.fld textarea,.isle .lb{border-radius:4px}nav a{border-radius:6px 6px 0 0}.btn{box-shadow:none}` : '';
+  const flt = t.filter ? `.isle svg,.treebox svg,.themes label svg,.nest svg:not(.threads){filter:${t.filter} drop-shadow(0 14px 12px rgba(0,0,0,.15))}.isle:hover svg{filter:${t.filter} brightness(1.06) drop-shadow(0 14px 12px rgba(0,0,0,.2))}` : '';
+  let el = $('#themecss'); if (!el) { el = document.createElement('style'); el.id = 'themecss'; document.body.appendChild(el); }
+  el.textContent = `:root{color-scheme:${dark ? 'dark' : 'light'};--bg:${t.bg[0]};--card:${t.card};--ink:${t.ink};--soft:${t.soft};--line:${t.line};--pink:${t.ac[0]};--pinkD:${t.deep};--lilac:${c[1]};--sky1:${t.sky[0]};--sky2:${t.sky[1]};--sky3:${t.sky[2]}}
+body{background:linear-gradient(180deg,${t.bg[0]},${t.bg[1]} 45%,${t.bg[2]}) fixed;color:${t.ink}}
+h1,h2,h3,.ttl{font-family:'${f}',Fredoka,Nunito,serif}${f === 'Caveat' ? 'h1,h2,.ttl{font-size:1.25em}' : ''}
+.top{background:linear-gradient(120deg,${t.hd[0]},${t.hd[1]} 55%,${t.hd[2]})}.top h1{color:${hi}}.top p{color:${t.hdInk ? 'color-mix(in srgb,' + hi + ' 75%,transparent)' : t.soft}}
+${c.map((x, i) => `.chip:nth-child(${i + 1}){background:${x}}`).join('')}.chip{color:${t.ink};border-color:${dark ? t.line : '#fff'}}
+nav a{color:${hi}}nav a:hover{background:${t.tint}}nav a[aria-current]{background:${t.bg[0]};color:${t.deep}}
+.card{background:linear-gradient(160deg,${t.card},${t.tint});border-color:${t.line}}
+.btn{background:linear-gradient(135deg,${t.ac[0]},${t.ac[1]});color:${t.bt}}.btn.ghost{background:${t.card};color:${t.ink};box-shadow:inset 0 0 0 2px ${t.line}}
+${c.map((x, i) => `.lib .bk:nth-child(5n+${i + 1}){background:color-mix(in srgb,${x} 45%,${t.card})}.tpls .tpl:nth-child(5n+${i + 1}){background:color-mix(in srgb,${x} 60%,${t.card})}`).join('')}
+.bk,.tpl{border-color:${t.line};color:${t.ink}}.tl li{background:linear-gradient(90deg,${t.card},${t.tint});border-color:${t.line}}.empty{background:${t.tint};border-color:${t.ac[0]};color:${t.soft}}
+.ctrl input,.ctrl select,.fld input,.fld select,.fld textarea,.mapq,.pick,.ai textarea{border-color:${t.line};background:${t.card};color:${t.ink}}
+#mb{background:linear-gradient(180deg,${t.card},${t.tint});color:${t.ink}}h2,.ttl,.wwin,.linky{color:${t.deep}}
+.pick.on,.cal button.on,.ck.on{background:${t.ac[0]};border-color:${t.ac[0]};color:${t.bt}}.ck{border-color:${t.ac[0]}}
+.bar i,.months i{background:linear-gradient(90deg,${t.ac[0]},${c[1]})}.remi{background:linear-gradient(90deg,${c[0]},${c[3]});color:${t.ink}}.rdate{background:${c[0]};color:${t.deep}}
+.tag{background:${t.tint};color:${t.deep}}.sugcard,.draft,.wl li{background:linear-gradient(135deg,${t.tint},${t.card});border-color:${t.line}}
+.isle .lb{background:color-mix(in srgb,${t.card} 85%,transparent);color:${t.ink}}.newb{background:color-mix(in srgb,${c[3]} 70%,${t.card})}
+.ch{background:color-mix(in srgb,var(--c,${t.ac[0]}) 16%,${t.card})}.cover{border-color:${t.card}}${sharp}${flt}.isle.hit svg{filter:drop-shadow(0 0 18px ${t.ac[0]}) drop-shadow(0 0 6px #fff)}.isle.hit .lb,.isle.hit .lb b{background:${t.ac[0]};color:${t.bt}}${DECO[m.theme] ? DECO[m.theme]() : ''}`;
+  if (V._rebase && over) { V._rebase = false; const f2 = { worlds: renderMap, garden: renderGarden, library: renderLibrary, tbr: renderTBR, discover: renderDiscover, challenges: renderChallenges, challenge: renderChallenge, sub: renderSub }[V.view]; f2 && f2(); }
+  V._rebase = false;
+}
+function openCustomize() {
+  const m = S.settings.main || {}, cur = { theme: m.theme || 'pink', font: m.font || 'rounded', accent: m.accent || '', title: m.title || '' };
+  openM(`<h2>Make it yours</h2><form class="fld" id="cz"><label>Tracker name<input name="title" maxlength="40" value="${esc(cur.title)}" placeholder="Reading Worlds"></label>
+    <div><b style="font-size:14px">Color vibe</b><div class="pals">${Object.entries(PAL).map(([k, p]) => `<label class="pal"><input type="radio" name="theme" value="${k}" ${k === cur.theme ? 'checked' : ''}><span class="sw" style="background:linear-gradient(135deg,${p.hd[0]},${p.hd[1]},${p.hd[2]})"><i style="background:${p.ac[0]}"></i><i style="background:${p.ch[1]}"></i><i style="background:${p.ch[2]}"></i></span>${p.n}</label>`).join('')}</div></div>
+    <div class="g2"><label>Accent color (buttons)<span style="display:flex;gap:8px;align-items:center"><input type="color" name="accent" value="${esc(cur.accent || (PAL[cur.theme] || PAL.pink).ac[0])}" style="width:64px;padding:2px"><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" name="useAccent" ${cur.accent ? 'checked' : ''} style="width:18px;height:18px">Use my own</label></span></label>
+    <label>Heading font<select name="font">${Object.entries(FONTS).map(([k, [n, ff]]) => `<option value="${k}" ${k === cur.font ? 'selected' : ''} style="font-family:'${ff}'">${n}</option>`).join('')}</select></label></div>
+    <div class="acts"><button type="button" class="linky l" data-reset>Back to pink pastel</button><button type="button" class="btn ghost" id="czc">Cancel</button><button class="btn">Save my look</button></div></form>`, mb => {
+    const fm = mb.querySelector('#cz'), read = () => { const f = new FormData(fm); return { theme: f.get('theme'), font: f.get('font'), title: String(f.get('title') || '').trim(), accent: f.get('useAccent') ? f.get('accent') : '' }; };
+    fm.addEventListener('input', () => applyTheme(read()));
+    mb.querySelector('#czc').onclick = () => { themeKey = ''; applyTheme(); closeM(); };
+    mb.querySelector('[data-reset]').onclick = () => { fm.theme.value = 'pink'; fm.font.value = 'rounded'; fm.useAccent.checked = false; applyTheme(read()); };
+    fm.onsubmit = e => { e.preventDefault(); put('settings', 'main', { ...(S.settings.main || {}), ...read() }); closeM(); toast('Your new look is saved'); };
+  });
+}
+
+/* ---------- modals ---------- */
+function openM(html, mount) { $('#mb').innerHTML = html; shelfWords($('#mb')); $('#ov').classList.add('on'); mount && mount($('#mb')); setTimeout(() => $('#mb').querySelector('input,select,textarea,button')?.focus(), 30); }
+function closeM() { $('#ov').classList.remove('on'); $('#mb').innerHTML = ''; themeKey = ''; if (typeof applyTheme === 'function') applyTheme(); }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') { closeM(); themeKey = ''; applyTheme(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+const themePicker = (sel, name = 'theme') => `<div class="themes">${THEMES.map(k => `<label><input type="radio" name="${name}" value="${k}" ${k === sel ? 'checked' : ''}>${island(k)}${esc(T[k].n)}</label>`).join('')}</div>`;
+const worldExists = a => worldList().some(w => w.id === slug(a) && (w.books.length || S.worlds[w.id]));
+
+function openBook(id, pre = {}) {
+  const b = id ? S.books[id] : { title: pre.title || '', author: pre.author || '', series: pre.series || '', finished: today(), rating: 0 };
+  let rating = Math.round(Number(b.rating) || 0);
+  openM(`<h2>${id ? 'Edit book' : 'Add a finished book'}</h2><form class="fld" id="bf">
+    <label>Title<input name="title" required value="${esc(b.title)}"></label><label>Author<input name="author" required list="authors" value="${esc(b.author)}"></label>
+    <div id="nw"></div>
+    <div class="g2"><label>Started<input type="date" name="started" value="${esc(b.started || '')}"></label><label>Finished<input type="date" name="finished" value="${esc(b.finished || '')}"></label></div>
+    <div class="g2"><label>Pages<input type="number" min="0" name="pages" value="${esc(b.pages || '')}"></label><label>Series<input name="series" value="${esc(b.series || '')}" placeholder="e.g. Off-Campus #2"></label></div>
+    <div><b style="font-size:14px">Rating</b><div class="stars" id="fs"></div></div>
+    <label>Thoughts<textarea name="notes" rows="3" placeholder="Favorite quote, how it made you feel…">${esc(b.notes || '')}</textarea></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="fav" ${b.fav ? 'checked' : ''} style="width:20px;height:20px"> Favorite</label>
+    <div class="acts">${id ? '<button type="button" class="linky l" data-del>Delete book</button>' : ''}<button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => {
+    const fs = m.querySelector('#fs'), drawS = () => fs.innerHTML = [1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" class="${v <= rating ? 'on' : ''}" style="${v <= rating ? STAR_ON : STAR_OFF}" aria-label="${v} stars">${v <= rating ? '★' : '☆'}</button>`).join('');
+    drawS(); fs.onclick = e => { const v = Number(e.target.dataset.v); if (v) { rating = rating === v ? 0 : v; drawS(); } };
+    const au = m.querySelector('[name=author]'), nw = m.querySelector('#nw');
+    const check = () => { const a = au.value.trim(); if (!a || worldExists(a) || (id && slug(a) === slug(b.author))) { nw.innerHTML = ''; return; } if (nw.dataset.k === slug(a)) return; nw.dataset.k = slug(a);
+      nw.innerHTML = `<div class="newb"><b>New author! A new world will appear.</b><label>World name<input name="wname" value="${esc(a)}'s world"></label><div style="font-size:14px;font-weight:700">What does their world look like?</div>${themePicker(THEMES[Math.floor(Math.random() * THEMES.length)], 'wtheme')}</div>`; };
+    au.addEventListener('input', check); check();
+    const dl = m.querySelector('[data-del]'); if (dl) dl.onclick = () => { if (dl.dataset.sure) { del('books', id); closeM(); toast('Book deleted'); } else { dl.dataset.sure = 1; dl.textContent = 'Tap again to delete'; } };
+    m.querySelector('#bf').onsubmit = async e => {
+      e.preventDefault(); const f = new FormData(e.target), a = String(f.get('author')).trim(), t = String(f.get('title')).trim(); if (!t || !a) return;
+      const data = { ...(id ? S.books[id] : { added: today() }), title: t, author: a, started: f.get('started') || '', finished: f.get('finished') || '', pages: Number(f.get('pages')) || 0, series: String(f.get('series') || '').trim(), notes: String(f.get('notes') || ''), fav: !!f.get('fav'), rating };
+      const fm = e.target, dup = !id && books().some(x => bkey(x) === bkey({ title: t, author: a }));
+      if (dup && !fm.dataset.dupok) { fm.dataset.dupok = 1; const n = document.createElement('p'); n.className = 'newb'; n.textContent = 'This book is already in your library. It only counts once, so you may not need to add it. Tap Save again to add it anyway.'; fm.querySelector('.acts').before(n); return; }
+      const k = slug(a), isNew = !worldExists(a), w0 = worldList().find(w => w.id === k), newSeries = !isNew && data.series && !(w0 ? seriesList(w0) : []).some(x => x.key === seriesKey(data));
+      closeM();
+      if (isNew && f.get('wname') != null) await put('worlds', k, { author: a, name: String(f.get('wname') || a + "'s world").trim(), theme: f.get('wtheme') || 'smalltown', created: today() });
+      await put('books', id || uid(), data);
+      if (pre.tbrId && S.tbr[pre.tbrId]) put('tbr', pre.tbrId, { ...S.tbr[pre.tbrId], done: true });
+      toast(isNew ? `A new world appeared: ${f.get('wname') || a}!` : newSeries ? `A new series island appeared inside ${w0.name}!` : id ? 'Saved' : 'Added to your library. A new flower bloomed!');
+    };
+  });
+}
+function openWorld(k) {
+  const w = worldList().find(x => x.id === k); if (!w) return;
+  openM(`<div style="max-width:260px;margin:0 auto">${island(w.theme)}</div><h2 style="text-align:center">${esc(w.name)}</h2><p style="text-align:center;margin:-6px 0 0;color:var(--soft)">${esc(w.author)} · ${esc(T[w.theme].n)}</p>
+  <ul class="wl">${w.books.sort((a, b) => bdate(a).localeCompare(bdate(b))).map(b => `<li><span><b>${esc(b.title)}</b><br><small style="color:var(--soft)">${b.finished ? fmt(b.finished) : 'no date'}${b.rating ? ' · ' + '★'.repeat(Math.round(Number(b.rating) || 0)) : ''}</small></span><button class="linky" data-act="edit-book" data-id="${esc(b.id)}">Edit</button></li>`).join('') || '<li>No books here yet.</li>'}</ul>
+  <div class="acts"><button class="btn ghost" data-act="world-edit" data-id="${esc(k)}">Restyle world</button><button class="btn" data-act="add-here" data-a="${esc(w.author)}">Add a book here</button></div>`);
+}
+function editWorld(k) {
+  const w = worldList().find(x => x.id === k) || { id: k, name: '', author: '', theme: 'fae', books: [] };
+  openM(`<h2>${k ? 'Restyle world' : 'Make a world'}</h2><form class="fld" id="wf">${k ? '' : '<label>Author<input name="author" required list="authors"></label>'}<label>World name<input name="name" value="${esc(w.name)}" placeholder="e.g. Cousins Beach"></label>${themePicker(w.theme)}
+  <div class="acts">${k && !w.books.length ? '<button type="button" class="linky l" data-del>Delete world</button>' : ''}<button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => {
+    const dl = m.querySelector('[data-del]'); if (dl) dl.onclick = () => { del('worlds', k); closeM(); };
+    m.querySelector('#wf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), a = k ? w.author : String(f.get('author')).trim(); if (!a) return; const id = k || slug(a);
+      put('worlds', id, { ...(S.worlds[id] || { created: today() }), author: a, name: String(f.get('name') || '').trim() || a + "'s world", theme: f.get('theme') || 'fae' }); closeM(); toast('World saved'); };
+  });
+}
+function editCh(id) {
+  const c = S.challenges[id];
+  openM(`<h2>Edit challenge</h2><form class="fld" id="cf"><label>Name<input name="name" required value="${esc(c.name)}"></label><label>Description<input name="blurb" value="${esc(c.blurb || '')}"></label>
+  <label>Color<select name="color">${Object.keys(COLORS).map(k => `<option ${k === c.color ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+  ${c.kind === 'list' ? `<label>Layout<select name="layout"><option value="bingo" ${c.layout === 'bingo' ? 'selected' : ''}>Bingo card</option><option value="list" ${c.layout === 'list' ? 'selected' : ''}>Checklist</option><option value="wheel" ${c.layout === 'wheel' ? 'selected' : ''}>Spin the wheel</option></select></label><label>Prompts, one per line<textarea name="prompts" rows="8">${esc((c.prompts || []).map(p => p.t).join('\n'))}</textarea></label>`
+      : `<label>Format<select name="layout">${LAYOUTS.map(([v, l]) => `<option value="${v}" ${v === (c.layout || 'bar') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <div class="g2"><label>Counts<select name="metric">${METRICS.map(([v, l]) => `<option value="${v}" ${v === c.metric ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Goal (or starting number for a countdown)<input type="number" min="1" name="goal" value="${esc(c.goal)}"></label></div>
+      <div class="g2"><label>Year<input type="number" name="year" value="${esc(c.year)}"></label><label>Tally label<input name="unit" value="${esc(c.unit || '')}" placeholder="for My own tally"></label></div>
+      <div class="g2"><label>Start date (optional)<input type="date" name="from" value="${esc(c.from || '')}"></label><label>End date (optional)<input type="date" name="to" value="${esc(c.to || '')}"></label></div>
+      <p class="sub" style="font-size:13px;margin:0">Add dates for a readathon: then only books finished between them count.</p>`}
+  <div class="acts"><button type="button" class="linky l" data-del>Delete challenge</button><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => {
+    const dl = m.querySelector('[data-del]'); dl.onclick = () => { if (dl.dataset.sure) { del('challenges', id); closeM(); location.hash = 'challenges'; } else { dl.dataset.sure = 1; dl.textContent = 'Tap again to delete'; } };
+    m.querySelector('#cf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), n = { ...c, name: f.get('name'), blurb: f.get('blurb'), color: f.get('color') };
+      if (c.kind === 'list') { n.layout = f.get('layout'); const old = Object.fromEntries((c.prompts || []).map(p => [p.t, p])); n.prompts = String(f.get('prompts')).split('\n').map(s => s.trim()).filter(Boolean).slice(0, 49).map(t => old[t] || { t, done: false, book: '' }); }
+      else { n.layout = f.get('layout'); n.metric = f.get('metric'); n.goal = Math.max(1, Number(f.get('goal')) || 1); n.year = Number(f.get('year')) || c.year; n.unit = f.get('unit'); n.from = f.get('from') || ''; n.to = f.get('to') || ''; }
+      put('challenges', id, n); closeM(); };
+  });
+}
+function editPrompt(i) {
+  const c = S.challenges[V.cid], p = i == null ? { t: '', done: false, book: '' } : c.prompts[i];
+  openM(`<h2>${i == null ? 'Add a prompt' : esc(p.t)}</h2><form class="fld" id="pf"><label>Prompt<input name="t" required value="${esc(p.t)}"></label><label>Book I read for it<input name="book" list="titles" value="${esc(p.book || '')}"></label>
+  <datalist id="titles">${books().map(b => `<option value="${esc(b.title)}">`).join('')}</datalist>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="done" ${p.done ? 'checked' : ''} style="width:20px;height:20px"> Done</label>
+  <div class="acts">${i != null ? '<button type="button" class="linky l" data-del>Remove prompt</button>' : ''}<button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => {
+    const ps = [...(c.prompts || [])], dl = m.querySelector('[data-del]');
+    if (dl) dl.onclick = () => { ps.splice(i, 1); put('challenges', V.cid, { ...c, prompts: ps }); closeM(); };
+    m.querySelector('#pf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), n = { t: String(f.get('t')).trim(), book: String(f.get('book') || '').trim(), done: !!f.get('done') || !!String(f.get('book') || '').trim() };
+      if (i == null) ps.push(n); else ps[i] = n; put('challenges', V.cid, { ...c, prompts: ps }); closeM(); };
+  });
+}
+
+/* ---------- worlds inside worlds ---------- */
+function ring(n, i) { if (n === 1) return [76, 46]; const a = -Math.PI / 2 + (i + (n % 2 ? 0 : .5)) * 2 * Math.PI / n; return [50 + 35 * Math.cos(a), 46 + 31 * Math.sin(a)]; }
+function nest(center, items) {
+  if (BASE.v === 'spine') { const w = Math.max(260, ($('#subpage')?.clientWidth || 900) - 40); return `<div class="shelfwall">${items.length ? shelfRows(items.map((it, i) => ({ w: 54, html: spineHtml(it.name, it.sub, it.theme, 3, it.attrs).replace('<small>3</small>', '') })), w) : '<div class="empty">Nothing on this shelf yet.</div>'}</div>`; }
+  return `<div class="nest" style="--sz:${items.length > 8 ? 17 : items.length > 5 ? 21 : 25}%"><svg class="threads" viewBox="0 0 100 100" preserveAspectRatio="none">${items.map((_, i) => { const [x, y] = ring(items.length, i); return `<path d="M50 46L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${['#ffb3d1', '#cdb4f6', '#9fd0f5', '#ffe27a'][i % 4]}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>`; }).join('')}</svg>
+  <div class="isle center" style="left:50%;top:46%;--d:0s">${center}</div>${items.map((it, i) => { const [x, y] = ring(items.length, i); return `<button class="isle sat" ${it.attrs} style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--d:${(-(i * 1.1) % 6).toFixed(2)}s">${island(it.theme)}<span class="lb"><b>${esc(it.name)}</b>${esc(it.sub)}</span></button>`; }).join('')}</div>`;
+}
+function bookRows(bs) { return `<div class="lib" style="margin-top:14px">${bs.map(b => `<article class="bk"><div class="cover" style="${coverStyle(b)}">${esc(b.title)}</div><div><h3>${esc(b.title)}</h3><div class="au">${esc(b.series || 'Standalone')}</div>${starBtns(b.id, b.rating)}<div class="meta">${b.finished ? 'Finished ' + fmt(b.finished) : 'No finish date'}${b.pages ? ' · ' + b.pages + ' pages' : ''}</div><button class="linky" data-act="edit-book" data-id="${esc(b.id)}">Edit</button></div></article>`).join('')}</div>`; }
+function renderSub() { renderSub0(); shelfWords($('#v-sub')); }
+function renderSub0() {
+  const box = $('#subpage'), h = V.sub;
+  if (h.startsWith('w-')) {
+    const w = worldList().find(x => x.id === h.slice(2));
+    if (!w) { box.innerHTML = `<a href="#worlds" class="linky">‹ All worlds</a><div class="empty" style="margin-top:16px">${live || !db ? 'This world isn’t here anymore.' : 'Loading…'}</div>`; return; }
+    const ss = seriesList(w), t = T[w.theme];
+    box.innerHTML = `<a href="#worlds" class="linky">‹ All worlds</a><div class="row" style="margin:10px 0 14px"><div><h2 class="ttl">${esc(w.name)}</h2><p class="sub">${esc(w.author)} · ${w.books.length} ${w.books.length === 1 ? 'book' : 'books'} · ${ss.length} ${ss.length === 1 ? 'island' : 'islands'} inside</p></div>
+      <div class="acts" style="margin:0"><button class="btn ghost sm" data-act="world-edit" data-id="${esc(w.id)}">Restyle world</button><button class="btn sm" data-act="add-here" data-a="${esc(w.author)}">Add a book here</button></div></div>
+      ${ss.length ? nest(`${island(w.theme)}<span class="lb"><b>${esc(w.author)}</b>${esc(t.n)}</span>`, ss.map(x => ({ theme: x.theme, name: x.name, sub: (x.standalone ? 'Standalone' : x.key) + ' · ' + x.books.length + (x.books.length === 1 ? ' book' : ' books'), attrs: `data-act="go" data-h="s-${esc(x.id)}"` }))) : '<div class="empty">No books in this world yet.</div>'}
+      <p class="legend">Each island is a series or standalone. Tap one to step inside the world of those books.</p>`;
+    return;
+  }
+  const [w, x] = findSeries(h.slice(2));
+  if (!x) { box.innerHTML = `<a href="#worlds" class="linky">‹ All worlds</a><div class="empty" style="margin-top:16px">${live || !db ? 'This island isn’t here anymore.' : 'Loading…'}</div>`; return; }
+  const bs = [...x.books].sort((a, b) => (a.series || '').localeCompare(b.series || '', undefined, { numeric: true }));
+  box.innerHTML = `<a href="#w-${esc(w.id)}" class="linky">‹ Back to ${esc(w.name)}</a><div class="row" style="margin:10px 0 14px"><div><h2 class="ttl">${esc(x.name)}</h2><p class="sub">${esc(x.standalone ? 'Standalone' : x.key)} by ${esc(w.author)}${x.note ? ' · ' + esc(x.note) : ''}</p></div>
+    <div class="acts" style="margin:0"><button class="btn ghost sm" data-act="series-edit" data-id="${esc(x.id)}">Restyle island</button><button class="btn sm" data-act="place-add" data-id="${esc(x.id)}">${esc(x.words.add)}</button></div></div>
+    ${nest(`${island(x.theme)}<span class="lb"><b>${esc(x.name)}</b>${x.places.length} ${esc(x.words.place.toLowerCase())}${x.places.length === 1 || /s$/i.test(x.words.place) ? '' : 's'}</span>`, x.places.map((p, i) => ({ theme: T[p.theme] ? p.theme : x.theme, name: p.name, sub: p.note ? (p.note.length > 40 ? p.note.slice(0, 40) + '…' : p.note) : x.words.place, attrs: `data-act="place" data-id="${esc(x.id)}" data-i="${i}"` })))}
+    <p class="legend">${esc(x.words.hint || (x.places.length ? 'These are places from inside the books. Tap one to see it or change it.' : 'Add the places from these books, like a town, a castle or a favorite café, and each one becomes its own little island.'))}</p>
+    <div class="row" style="margin-top:22px"><h2 style="font-size:24px">${esc(x.words.books)}</h2><button class="btn ghost sm" data-act="add-here" data-a="${esc(w.author)}" data-s="${esc(x.standalone ? '' : x.key + ' #' + (x.books.length + 1))}">Add a book</button></div>${bookRows(bs)}`;
+}
+function editSeries(id) {
+  const [w, x] = findSeries(id); if (!x) return;
+  openM(`<h2>Restyle island</h2><form class="fld" id="sf"><label>Island name<input name="name" value="${esc(x.name)}"></label><label>About this world<input name="note" value="${esc(x.note)}" placeholder="One line about the world of the books"></label>
+  <div class="g2"><label>A place here is called a…<input name="wp" value="${esc(x.words.place)}" placeholder="Court, District, Faction"></label><label>Add-place button<input name="wa" value="${esc(x.words.add)}"></label></div>
+  <div class="g2"><label>Books heading<input name="wb" value="${esc(x.words.books)}"></label><label>Welcome line<input name="wh" value="${esc(x.words.hint)}"></label></div>${themePicker(x.theme)}
+  <div class="acts"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => {
+    m.querySelector('#sf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); put('series', id, { ...x.doc, author: w.author, key: x.key, places: x.places, name: String(f.get('name') || '').trim() || x.key, note: String(f.get('note') || '').trim(), theme: f.get('theme') || x.theme, words: { place: String(f.get('wp') || '').trim().slice(0, 30) || 'Place', add: String(f.get('wa') || '').trim().slice(0, 40) || 'Add a place', books: String(f.get('wb') || '').trim().slice(0, 50) || 'Books on this island', hint: String(f.get('wh') || '').trim().slice(0, 200) } }); closeM(); };
+  });
+}
+function openPlace(id, i) {
+  const [, x] = findSeries(id), p = x?.places[i]; if (!p) return;
+  openM(`<div style="max-width:280px;margin:0 auto">${island(T[p.theme] ? p.theme : x.theme)}</div><h2 style="text-align:center">${esc(p.name)}</h2><p style="text-align:center;color:var(--soft);margin-top:-4px">${esc(p.note || '')}</p><p style="text-align:center;font-size:14px;color:var(--soft)">${esc(x.words.place)} of ${esc(x.name)}</p>
+  <div class="acts" style="justify-content:center"><button class="btn ghost" data-act="close">Close</button><button class="btn" id="pe">Edit</button></div>`, m => { m.querySelector('#pe').onclick = () => editPlace(id, i); });
+}
+function editPlace(id, i) {
+  const [w, x] = findSeries(id); if (!x) return; const p = i == null ? { name: '', theme: x.theme, note: '' } : x.places[i];
+  openM(`<h2>${i == null ? esc(x.words.add) : 'Edit ' + esc(x.words.place.toLowerCase())}</h2><form class="fld" id="plf"><label>Name<input name="name" required value="${esc(p.name)}" placeholder="e.g. the beach house"></label><label>What it's like<input name="note" value="${esc(p.note || '')}"></label>${themePicker(T[p.theme] ? p.theme : x.theme)}
+  <div class="acts">${i != null ? '<button type="button" class="linky l" data-del>Remove place</button>' : ''}<button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => {
+    const ps = [...x.places], save = () => put('series', id, { ...x.doc, author: w.author, key: x.key, name: x.doc.name || x.key, theme: x.doc.theme || x.theme, note: x.note, places: ps });
+    const dl = m.querySelector('[data-del]'); if (dl) dl.onclick = () => { ps.splice(i, 1); save(); closeM(); };
+    m.querySelector('#plf').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), n = { name: String(f.get('name')).trim().slice(0, 60), note: String(f.get('note') || '').trim().slice(0, 140), theme: f.get('theme') || x.theme }; if (!n.name) return; if (i == null) { if (ps.length >= 12) return toast('An island can hold 12 places.'); ps.push(n); } else ps[i] = n; save(); closeM(); };
+  });
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === 'close') closeM();
+  else if (a === 'add-book') openBook();
+  else if (a === 'add-here') { closeM(); openBook(null, { author: el.dataset.a, series: el.dataset.s || '' }); }
+  else if (a === 'series-edit') editSeries(id);
+  else if (a === 'place') openPlace(id, Number(el.dataset.i));
+  else if (a === 'place-add') editPlace(id, null);
+  else if (a === 'edit-book') { closeM(); openBook(id); }
+  else if (a === 'rate') { const b = S.books[id], v = Number(el.dataset.v); put('books', id, { ...b, rating: b.rating === v ? 0 : v }); }
+  else if (a === 'world') openWorld(id);
+  else if (a === 'world-edit') editWorld(id);
+  else if (a === 'new-world') editWorld('');
+  else if (a === 'go') { if (el.dataset.f) { $('#filt').value = el.dataset.f; } location.hash = el.dataset.h; }
+  else if (a === 'zoom') { const d = Number(el.dataset.z), sky = $('#sky'); if (!d) { V.zoomUser = false; V.zoom = null; V.centered = false; applyZoom(); } else zoomTo((V.zoom || 1) * (d > 0 ? 1.35 : 1 / 1.35), sky.clientWidth / 2, sky.clientHeight / 2); }
+  else if (a === 'day') { const k = el.dataset.k, ym = k.slice(0, 7), n = Number(k.slice(8)), cur = S.days[ym]?.days || []; put('days', ym, { days: cur.includes(n) ? cur.filter(x => x !== n) : [...cur, n].sort((x, y) => x - y) }); }
+  else if (a === 'cal') { V.calMonth = shiftMonth(V.calMonth, Number(el.dataset.d)); renderGarden(); }
+  else if (a === 'goal') openM(`<h2>Monthly book goal</h2><form class="fld" id="gf"><label>Books per month<input type="number" min="1" max="60" name="g" value="${goalM()}"></label><div class="acts"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`, m => m.querySelector('#gf').onsubmit = ev => { ev.preventDefault(); put('settings', 'main', { ...(S.settings.main || {}), monthlyGoal: Math.max(1, Number(new FormData(ev.target).get('g')) || 4) }); closeM(); });
+  else if (a === 'tbr-m') { V.tbrMonth = shiftMonth(V.tbrMonth, Number(el.dataset.d)); renderTBR(); }
+  else if (a === 'tbr-ck') { const t = S.tbr[id]; put('tbr', id, { ...t, done: !t.done }); }
+  else if (a === 'tbr-del') del('tbr', id);
+  else if (a === 'tbr-fin') { const t = S.tbr[id]; openBook(null, { title: t.title, author: t.author, tbrId: id }); }
+  else if (a === 'tpl') { const nid = uid(); put('challenges', nid, newCh(TPL[Number(el.dataset.i)])); location.hash = 'c-' + nid; }
+  else if (a === 'ch-new') openM(`<h2>Pick a format</h2><div class="fmts">${FORMATS.map((f, i) => `<button class="tpl" data-act="ch-fmt" data-i="${i}"><b>${f[0]}</b><span>${f[1]}</span></button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="close">Cancel</button></div>`);
+  else if (a === 'ch-fmt') { const f = FORMATS[Number(el.dataset.i)], nid = uid(); closeM(); put('challenges', nid, newCh({ name: 'My challenge', ...f[2] })); location.hash = 'c-' + nid; setTimeout(() => editCh(nid), 300); }
+  else if (a === 'ch-edit') editCh(V.cid);
+  else if (a === 'cnt') { const c = S.challenges[V.cid]; put('challenges', V.cid, { ...c, count: Math.max(0, (Number(c.count) || 0) + Number(el.dataset.d)) }); }
+  else if (a === 'pr') editPrompt(Number(el.dataset.i));
+  else if (a === 'pr-ck') { const c = S.challenges[V.cid], i = Number(el.dataset.i), ps = c.prompts.map((p, j) => j === i ? { ...p, done: !p.done } : p); put('challenges', V.cid, { ...c, prompts: ps }); }
+  else if (a === 'pr-add') editPrompt(null);
+  else if (a === 'spin') spin();
+  else if (a === 'customize') openCustomize();
+  else if (a === 'import') openImport();
+  else if (a === 'cspin') { const c = S.challenges[V.cid], left = (c.prompts || []).map((p, i) => ({ t: p.t, i })).filter(p => !c.prompts[p.i].done);
+    spinWheel(left.length, $('#cwg'), $('#cwres'), 'cwrot', k => { const it = left[k]; (V.cwres = V.cwres || {})[V.cid] = `<p class="sub" style="margin:0">The wheel says…</p><h3 class="wwin">${esc(it.t)}</h3><div class="acts" style="justify-content:center"><button class="btn sm" data-act="cw-done" data-i="${it.i}">I did it!</button><button class="btn ghost sm" data-act="pr" data-i="${it.i}">Note the book</button></div>`; $('#cwres').innerHTML = V.cwres[V.cid]; }); }
+  else if (a === 'cw-done') { const c = S.challenges[V.cid], i = Number(el.dataset.i), ps = c.prompts.map((p, j) => j === i ? { ...p, done: true } : p); if (V.cwres) V.cwres[V.cid] = ''; put('challenges', V.cid, { ...c, prompts: ps }); toast('Nice! That slice is off the wheel.'); }
+  else if (a === 'trope') { const v = el.dataset.v, t = V.sel.tropes; V.sel.tropes = !v ? [] : t.includes(v) ? t.filter(x => x !== v) : [...t, v]; V.sugMsg = ''; renderDiscover(); }
+  else if (a === 'sel') { V.sel[el.dataset.k] = el.dataset.v; V.sugMsg = ''; renderDiscover(); }
+  else if (a === 'suggest') { const pool = sugPool().filter(b => b[0] !== V.sug); const all = sugPool(); const pick = (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))]; V.sug = pick ? pick[0] : null; V.sugMsg = pick ? '' : 'Nothing on the list matches those picks. Try a different genre, mood or length.'; renderDiscover(); }
+  else if (a === 'suggest-tbr') { const t = Object.values(S.tbr).filter(x => !x.done); V.sug = null; V.sugMsg = t.length ? (r => 'From your TBR: ' + r.title + (r.author ? ' by ' + r.author : ''))(t[Math.floor(Math.random() * t.length)]) : 'Your TBR is empty. Add some books in the TBR tab first.'; renderDiscover(); }
+  else if (a === 'sug-tbr') { const b = (window.CATALOG || []).find(x => x[0] === V.sug); if (b) { addTbr(b[0], b[1]); toast(b[0] + ' added to your TBR'); } }
+  else if (a === 'rel-tbr') { const r = S.releases[id]; addTbr(r.title, r.author, r.date.slice(0, 7)); put('releases', id, { ...r, tbr: true }); toast('Added to your ' + monthName(r.date.slice(0, 7)) + ' TBR'); }
+  else if (a === 'rel-ok') put('releases', id, { ...S.releases[id], dismissed: true });
+  else if (a === 'rel-del') del('releases', id);
+  else if (a === 'wpr') { V.cid = id; editPrompt(Number(el.dataset.i)); V.wres = ''; }
+  else if (a === 'wheel-go') { V.wsrc = 'c:' + V.cid; V.wres = ''; location.hash = 'challenges'; setTimeout(() => $('#wheelbox')?.scrollIntoView({ behavior: 'smooth' }), 60); }
+});
+$('#relform').addEventListener('submit', e => { e.preventDefault(); const f = new FormData(e.target), t = String(f.get('t')).trim(), d = String(f.get('d') || ''); if (!t || !d) return; put('releases', uid(), { title: t, author: String(f.get('a') || '').trim(), date: d, remind: Number(f.get('r')) || 7, dismissed: false, tbr: false }); e.target.reset(); toast('Saved. You will see a reminder when it gets close.'); });
+$('#tbrform').addEventListener('submit', e => { e.preventDefault(); const f = new FormData(e.target), t = String(f.get('t')).trim(); if (!t) return; put('tbr', uid(), { month: V.tbrMonth, title: t, author: String(f.get('a') || '').trim(), done: false, at: new Date().toISOString() }); e.target.reset(); e.target.t.focus(); });
+['#q', '#sort', '#filt'].forEach(s => $(s).addEventListener('input', renderLibrary));
+$('#mapq').addEventListener('change', e => mapSearch(e.target.value));
+$('#mapq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); mapSearch(e.target.value); } });
+
+/* ---------- routing + render ---------- */
+const VIEWS = ['worlds', 'garden', 'library', 'tbr', 'discover', 'challenges'];
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('c-')) { V.view = 'challenge'; V.cid = h.slice(2); } else if (/^[ws]-/.test(h)) { V.view = 'sub'; V.sub = h; } else V.view = VIEWS.includes(h) ? h : 'worlds';
+  for (const v of [...VIEWS, 'challenge', 'sub']) $('#v-' + v).hidden = v !== V.view;
+  document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + (V.view === 'challenge' ? 'challenges' : V.view === 'sub' ? 'worlds' : V.view)));
+  render();
+}
+function render() {
+  applyTheme(); renderChips(); renderReminders();
+  ({ worlds: renderMap, garden: renderGarden, library: renderLibrary, tbr: renderTBR, discover: renderDiscover, challenges: renderChallenges, challenge: renderChallenge, sub: renderSub })[V.view]();
+  if (V.view === 'sub' && V.lastSub !== V.sub) { V.lastSub = V.sub; scrollTo(0, 0); }
+}
+addEventListener('hashchange', route);
+new ResizeObserver(() => { if (V.view === 'worlds') { if (BASE.v === 'spine') renderShelf(); else applyZoom(); } }).observe($('#v-worlds'));
+route();
+
+/* ---------- load ---------- */
+(async () => {
+  const timer = setTimeout(() => { if (!live) note('Still reaching your saved books… if this stays, check your connection.'); }, 10000);
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) { clearTimeout(timer);  render(); return; }
+  const got = new Set();
+  for (const c of COLS) db.collection(c).onSnapshot(snap => {
+    const o = {}; for (const d of snap.docs) if (d.exists) o[d.id] = d.data(); S[c] = o;
+    if (!snap.metadata.fromCache) { got.add(c); if (got.size === COLS.length && !live) { live = true; clearTimeout(timer); note(''); } }
+    render();
+  }, err => { clearTimeout(timer); if (err.code === 'revoked') note('This tracker lost its connection. Reload to keep saving.'); else note('Your saved books couldn’t be reached right now.'); });
+})();
+}
+
+</script>
+</body>
+</html>

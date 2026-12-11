@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marquee</title><link rel="manifest" href="marquee.webmanifest"><meta name="theme-color" content="#120b0d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Marquee"><link rel="apple-touch-icon" href="icons/marquee-180.png"><link rel="icon" href="icons/marquee-192.png">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Bebas+Neue&family=Josefin+Sans:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120b0d;--bg2:#1d1013;--card:#221417;--card2:#2a181c;--line:#4a2e2a;--ink:#f6ecd9;--soft:#c8b49a;--gold:#e2b65a;--gold2:#f6d98f;--red:#a3202b;--red2:#c9343f;--velvet:#5c0f18;--tile:#2a2626;--speck:#4a4442;--starc:#e48b8f;--btnInk:#1c1008;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Josefin Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 50% -5%,rgba(226,182,90,.12),transparent 50%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;background-color:var(--bg2);color:var(--ink);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:Limelight,'Playfair Display',serif;font-weight:400;margin:0}
+a{color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 60px}
+/* header */
+.top{position:relative;overflow:hidden;padding:26px 22px 0;background:linear-gradient(180deg,#07040a,#170a12 60%,#21101a);border-bottom:3px solid var(--gold)}
+.curtain{position:absolute;top:0;bottom:0;width:13%;background:repeating-linear-gradient(90deg,#4a0a12 0 10px,#7a1420 14px,#9b1d29 18px,#6a111b 24px,#4a0a12 30px);box-shadow:inset 0 -30px 40px rgba(0,0,0,.5)}
+.curtain.l{left:0;border-bottom-right-radius:100% 30%}.curtain.r{right:0;border-bottom-left-radius:100% 30%}
+.curtain::after{content:'';position:absolute;left:0;right:0;top:0;height:22px;background:repeating-linear-gradient(90deg,#c99a3f 0 6px,#f2d58b 6px 9px,#c99a3f 9px 14px);opacity:.85}
+.beam{position:absolute;bottom:0;width:120px;height:420px;transform-origin:50% 100%;background:linear-gradient(0deg,rgba(255,240,190,.35),rgba(255,240,190,0));clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);animation:sweep 9s ease-in-out infinite alternate;pointer-events:none}
+.beam.b1{left:24%;transform:rotate(-22deg)}.beam.b2{right:24%;transform:rotate(18deg);animation-delay:-4s}
+@keyframes sweep{0%{transform:rotate(-26deg)}100%{transform:rotate(20deg)}}
+.hills{position:absolute;left:0;right:0;bottom:0;height:70px;pointer-events:none}
+.hdin{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;max-width:1136px;margin:0 auto}
+.marq{padding:9px;border-radius:12px;background:radial-gradient(circle,#fff3c4 0 3px,rgba(255,220,130,.35) 4px,transparent 6px) 0 0/18px 18px,linear-gradient(#b8862f,#e9c56c,#a5761f);box-shadow:0 0 30px rgba(255,210,120,.35);animation:chase 1.4s steps(2) infinite}
+@keyframes chase{50%{background-position:9px 9px,0 0}}
+.marq>div{background:linear-gradient(180deg,#160a0f,#2a1016);border-radius:6px;padding:12px 26px 10px;text-align:center}
+.marq h1{font-size:clamp(30px,5vw,54px);color:var(--gold2);letter-spacing:.06em;text-shadow:0 0 14px rgba(246,217,143,.55)}
+.marq p{margin:4px 0 0;color:#e9d7b5;font-size:14px;letter-spacing:.18em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-width:88px;padding:10px 14px;border-radius:6px;background:linear-gradient(180deg,#2a1218,#1a0b10);border:1px solid #6b4a2a;box-shadow:inset 0 0 0 3px #1a0b10,inset 0 0 0 4px rgba(226,182,90,.35)}
+.chip b{display:block;font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;color:var(--gold2);letter-spacing:.04em;line-height:1}.chip span{font-size:12px;color:#d9c39e;letter-spacing:.08em;text-transform:uppercase}
+.hdr-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+nav{position:relative;z-index:2;display:flex;gap:4px;flex-wrap:wrap;max-width:1136px;margin:18px auto 0}
+nav a{padding:12px 16px 10px;text-decoration:none;color:#ecdcbf;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;border-radius:8px 8px 0 0}
+nav a:hover{background:rgba(226,182,90,.12)}nav a[aria-current]{background:var(--bg);color:var(--gold2);box-shadow:inset 0 3px 0 var(--gold)}
+/* common */
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;letter-spacing:.04em;cursor:pointer;background:linear-gradient(135deg,#b8862f,#f0cf7a 55%,#c4923a);color:var(--btnInk);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.btn:hover{filter:brightness(1.07)}.btn.ghost{background:transparent;color:var(--gold2);box-shadow:inset 0 0 0 1.5px var(--gold)}.btn.red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff6e8}.btn.sm{padding:7px 13px;font-size:13px}
+.top .btn.ghost{background:rgba(20,8,12,.6)}
+.card{background:linear-gradient(170deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.card h2{font-size:24px;color:var(--gold2);margin-bottom:6px}.card h2::after{content:'';display:block;width:110px;height:10px;margin-top:6px;background:linear-gradient(90deg,var(--gold),transparent) center/100% 1px no-repeat,radial-gradient(circle,var(--gold) 0 3px,transparent 4px) left center/10px 10px no-repeat}
+.sub{color:var(--soft);margin:4px 0 12px;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.fld{display:grid;gap:12px}.fld label{display:grid;gap:5px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+input,select,textarea{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+select option{background:var(--card);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--soft)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:rgba(226,182,90,.14);color:var(--gold2);border:1px solid rgba(226,182,90,.35)}
+.stars{display:inline-flex;gap:1px}.stars button{appearance:none;-webkit-appearance:none;border:0;background:none;padding:0 1px;font-size:20px;line-height:1;cursor:pointer}
+.view{display:none}.view.on{display:block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#1b0d10;color:var(--gold2);border:1px solid var(--gold);padding:12px 18px;border-radius:999px;transition:.3s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4)}.toast.on{transform:translateX(-50%) translateY(0)}
+#ov{position:fixed;inset:0;background:rgba(5,2,4,.7);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:40;overflow:auto}#ov.on{display:flex}
+#mb{width:min(560px,100%);background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}#mb h2{color:var(--gold2);margin-bottom:12px}
+.note{margin:12px 0;padding:10px 14px;border-radius:10px;background:rgba(201,52,63,.15);border:1px solid rgba(201,52,63,.4);color:#f3d6c9}.note:empty{display:none}
+/* walk of stars */
+.walk{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.tile{position:relative;aspect-ratio:1;border:0;cursor:pointer;padding:0;background:radial-gradient(circle at 20% 30%,var(--speck) 0 1px,transparent 1.5px) 0 0/11px 13px,radial-gradient(circle at 70% 60%,var(--speck) 0 1px,transparent 1.6px) 0 0/17px 9px,var(--tile);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.04);transition:filter .2s}
+.tile:hover{filter:brightness(1.18)}.tile svg{position:absolute;inset:6%;width:88%;height:88%}
+.tile .nm{position:absolute;left:18%;right:18%;top:41%;transform:translateY(-50%);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.06em;line-height:1.05;color:#4a0f14;font-weight:700;text-shadow:0 1px 0 rgba(255,230,170,.7);text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .ct{position:absolute;left:0;right:0;bottom:8%;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#cdbfa9}
+.tile.hit{animation:flash 1s 3}@keyframes flash{50%{filter:brightness(1.6)}}
+.walkhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+/* stage */
+.stagehd{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.stagehd .tile{width:150px;flex:none;cursor:default}
+.reel{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-top:16px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12)}
+.poster::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}
+.poster .pt{position:relative;font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:.95;letter-spacing:.03em;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.poster .py{position:relative;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.85;margin-top:6px}
+.poster .pk{position:absolute;top:10px;left:10px;font-size:10px;letter-spacing:.2em;padding:3px 7px;border:1px solid rgba(255,255,255,.6);border-radius:3px}
+.ent{display:grid;gap:6px}.ent .meta{font-size:13px;color:var(--soft)}
+/* log */
+.lg{display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.lrow .poster{padding:4px;border-radius:4px}.lrow .poster .pt{font-size:11px}.lrow .poster .py,.lrow .poster .pk{display:none}
+.lrow h3{font-family:'Playfair Display',serif;font-size:18px}.lrow .meta{color:var(--soft);font-size:13px;margin-top:3px}
+/* list */
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.month{padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18)}.month h3{font-size:18px;color:var(--gold2);margin-bottom:8px}
+.tk{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}.tk:last-child{border:0}.tk .grow{min-width:0}.tk.done .grow{text-decoration:line-through;opacity:.6}
+.x{border:0;background:none;color:var(--soft);cursor:pointer;font-size:16px}
+/* box office */
+.sign{display:grid;grid-template-columns:repeat(15,1fr);gap:8px;padding:18px;border-radius:14px;background:linear-gradient(180deg,#2a1016,#170a0e);border:2px solid var(--gold);max-width:560px}
+.bulb{aspect-ratio:1;border-radius:50%;background:#3a2a22;box-shadow:inset 0 -2px 3px rgba(0,0,0,.5)}.bulb.on{background:radial-gradient(circle at 40% 35%,#fffbe6,#ffd77a 55%,#d99a2a);box-shadow:0 0 10px rgba(255,215,122,.8)}
+.bar{height:16px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px}
+.mbars{display:flex;gap:8px;align-items:flex-end;height:150px;margin-top:12px}.mbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--soft)}.mbars i{display:block;width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--gold2),var(--red))}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:330px}.cal span{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05);font-size:10px;display:grid;place-items:center;color:var(--soft)}.cal span.on{background:var(--gold);color:var(--btnInk)}
+.statg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.stat{padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18)}.stat b{font-family:'Bebas Neue';font-size:34px;font-weight:400;color:var(--gold2);display:block}.stat span{color:var(--soft);font-size:13px}
+/* discover */
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.pick{border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px}.pick.on{background:var(--gold);color:var(--btnInk);border-color:var(--gold);font-weight:700}
+.sug{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px;border-radius:12px;border:1px solid var(--gold);background:rgba(226,182,90,.06);margin-top:12px}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ticket{position:relative;padding:14px 16px;border-radius:10px;background:linear-gradient(135deg,#3a1218,#24101a);border:1px dashed var(--gold);--hole:radial-gradient(circle at 0 50%,var(--card) 9px,transparent 10px)}
+.ticket::before,.ticket::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg2)}.ticket::before{left:-10px}.ticket::after{right:-10px}
+.ticket h3{font-family:'Playfair Display',serif;font-size:18px}.ticket .when{font-family:'Bebas Neue';font-size:24px;color:var(--gold2);letter-spacing:.04em}
+#rem:empty{display:none}#rem{margin-top:16px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,rgba(201,52,63,.25),rgba(226,182,90,.15));border:1px solid var(--gold)}
+/* challenges */
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tpl{text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);cursor:pointer;display:grid;gap:6px}.tpl:hover{border-color:var(--gold)}.tpl b{font-family:'Playfair Display',serif;font-size:17px;color:var(--gold2)}.tpl span{color:var(--soft);font-size:13px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.chc{padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);cursor:pointer;text-align:left;display:grid;gap:8px}
+.big{font-family:'Bebas Neue';font-size:96px;line-height:1;color:var(--gold2);text-shadow:0 0 20px rgba(246,217,143,.35)}
+.stubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.stub{position:relative;aspect-ratio:1.6;border-radius:6px;border:1.5px dashed var(--line);display:grid;place-items:center;font-family:'Bebas Neue';letter-spacing:.1em;color:var(--soft)}.stub.on{background:linear-gradient(135deg,var(--red),#7a1420);border:1.5px solid var(--gold);color:var(--gold2)}
+.rungs{display:grid;gap:8px;max-width:520px}.rung{padding:12px 14px;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between}.rung.on{border-color:var(--gold);background:rgba(226,182,90,.12)}
+.plist{display:grid;gap:8px}.plist label{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+.wheelwrap{position:relative;width:min(340px,90vw);margin:10px auto}.wheelwrap svg{width:100%;height:auto;display:block;transition:transform 4.2s cubic-bezier(.17,.67,.12,1)}
+.ptr{position:absolute;left:50%;top:-6px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--gold2);transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.pop{display:flex;gap:30px;align-items:flex-end;flex-wrap:wrap}
+@media(max-width:700px){.two,.three{grid-template-columns:1fr}.curtain{width:7%}.sug{grid-template-columns:1fr}.big{font-size:70px}}
+@media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav a{flex:none;padding:12px 12px 10px}
+ .chips{gap:6px}.chip{min-width:0;padding:7px 10px}.chip b{font-size:22px}.chip span{font-size:10px}.top{padding-top:16px}.wrap{padding:0 12px 50px}.card{padding:16px}
+ .walk{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.tile .nm{font-size:13px}.lrow{grid-template-columns:44px minmax(0,1fr)}.lrow>.btn{grid-column:2;justify-self:start}
+ .sign{grid-template-columns:repeat(10,1fr)}.plist label{grid-template-columns:auto minmax(0,1fr)}.plist label input:not([type]){grid-column:1/-1}input,select,textarea{font-size:16px}}
+/* light palettes */
+body.light .top{background:linear-gradient(180deg,#2a0d14,#4a1520)}
+body.light .card,body.light #mb{box-shadow:0 14px 30px rgba(90,40,30,.12)}
+body.light input,body.light select,body.light textarea,body.light .lrow,body.light .month,body.light .stat,body.light .tpl,body.light .chc,body.light .pick{background:rgba(255,255,255,.7)}
+body.light .ticket{background:linear-gradient(135deg,#fff6ea,#fbe8e4)}body.light .ticket::before,body.light .ticket::after{background:var(--bg)}
+body.light .toast{background:var(--card);color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="curtain l"></div><div class="curtain r"></div><div class="beam b1"></div><div class="beam b2"></div>
+  <svg class="hills" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V44C80 30 140 20 220 34S360 60 440 40S560 6 660 22S820 54 900 38S1060 14 1200 30V70z" fill="#0b0508"/></svg>
+  <div class="hdin">
+    <div class="marq"><div><h1 id="ttl">Marquee</h1><p id="tag">Every show and franchise earns a star</p></div></div>
+    <div><div class="chips" id="chips"></div><div class="hdr-acts" style="margin-top:10px"><button class="btn ghost sm" data-act="custom">Customize</button></div></div>
+  </div>
+  <nav id="nav"><a href="#stars">Walk of Stars</a><a href="#log">Screening Log</a><a href="#list">Watchlist</a><a href="#box">Box Office</a><a href="#discover">Discover</a><a href="#challenges">Challenges</a></nav>
+</header>
+<main class="wrap">
+  <div id="rem"></div><div class="note" id="note"></div>
+
+  <section class="view" id="v-stars">
+    <div class="tools"><button class="btn" data-act="add">Log a watch</button><input id="q" class="grow" style="max-width:340px" type="search" placeholder="Find a star (show or franchise)" list="starnames"><datalist id="starnames"></datalist>
+      <label class="row" style="color:var(--soft);font-size:14px">Sort <select id="sort"><option value="new">Latest watched</option><option value="az">A–Z</option><option value="most">Most watched</option><option value="best">Highest rated</option></select></label></div>
+    <div id="walk"></div>
+    <p class="sub" style="margin-top:12px">Every show and every franchise you watch gets its own star on the walk. Movies in the same franchise share a star. Tap a star to step onto its soundstage.</p>
+  </section>
+
+  <section class="view" id="v-stage"></section>
+
+  <section class="view" id="v-log">
+    <div class="card"><h2>Screening log</h2><p class="sub">Everything you have watched, newest first. Ratings use gold stars: half stars and up round up, quarter stars round down.</p>
+      <div class="row" style="margin-bottom:12px"><button class="btn" data-act="add">Log a watch</button><button class="btn ghost" data-act="import">Import from Letterboxd</button><button class="btn ghost" id="bk-save">Back up</button><button class="btn ghost" id="bk-load">Restore</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
+      <div class="row" style="margin-bottom:14px"><input id="lq" class="grow" type="search" placeholder="Search titles, genres, where you watched"><select id="lt"><option value="">Movies and shows</option><option value="movie">Movies</option><option value="show">Shows</option></select><select id="ls"><option value="date">Newest</option><option value="rating">Highest rated</option><option value="az">A–Z</option></select></div>
+      <div class="lg" id="lg"></div></div>
+  </section>
+
+  <section class="view" id="v-list">
+    <div class="card"><h2>Watchlist</h2><p class="sub">Plan what to watch each month. Tick one off and it goes straight into your log.</p>
+      <form class="row" id="lf" style="margin-bottom:16px"><input name="t" class="grow" placeholder="Title" required><select name="k"><option value="movie">Movie</option><option value="show">Show</option></select><input name="m" type="month" required><button class="btn">Add to the list</button></form>
+      <div class="months" id="months"></div></div>
+  </section>
+
+  <section class="view" id="v-box"></section>
+  <section class="view" id="v-discover"></section>
+  <section class="view" id="v-challenges"></section>
+  <section class="view" id="v-ch"></section>
+</main>
+<div id="ov"><div id="mb" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* [title, year, type, genres, tropes, moods, length, blurb]  length: short (<100 min), standard, epic (150+ min), limited (one season), series (several seasons) */
+window.CATALOG = [
+  ['Pride & Prejudice', 2005, 'movie', ['romance', 'period'], ['enemies to lovers', 'slow burn', 'period drama'], ['romantic', 'cozy'], 'standard', 'Rain-soaked confessions and the most famous hand flex in film.'],
+  ['The Proposal', 2009, 'movie', ['rom-com'], ['fake dating', 'workplace', 'enemies to lovers'], ['funny', 'feel-good', 'romantic'], 'standard', 'A boss fakes an engagement with her assistant to stay in the country.'],
+  ['10 Things I Hate About You', 1999, 'movie', ['rom-com'], ['enemies to lovers', 'high school'], ['funny', 'romantic'], 'short', 'A paid date turns real at a Seattle high school.'],
+  ['How to Lose a Guy in 10 Days', 2003, 'movie', ['rom-com'], ['fake dating', 'workplace'], ['funny', 'romantic'], 'standard', 'Two people each date the other to win a bet.'],
+  ['Anyone But You', 2023, 'movie', ['rom-com'], ['enemies to lovers', 'fake dating'], ['funny', 'romantic'], 'standard', 'Two exes pretend to be a couple at a destination wedding in Sydney.'],
+  ['Crazy Rich Asians', 2018, 'movie', ['rom-com'], ['meet the family', 'forbidden love'], ['funny', 'romantic', 'feel-good'], 'standard', 'Meeting the boyfriend’s family turns out to mean meeting Singapore’s richest.'],
+  ['La La Land', 2016, 'movie', ['musical', 'romance'], ['hollywood', 'second chance'], ['romantic', 'tearjerker'], 'standard', 'A jazz pianist and an actress fall in love while chasing dreams in LA.'],
+  ['The Notebook', 2004, 'movie', ['romance'], ['second chance', 'forbidden love'], ['tearjerker', 'romantic'], 'standard', 'A summer romance that refuses to end.'],
+  ['Past Lives', 2023, 'movie', ['romance', 'drama'], ['second chance', 'friends to lovers'], ['tearjerker', 'romantic'], 'standard', 'Childhood friends reunite decades later in New York.'],
+  ['Love & Basketball', 2000, 'movie', ['romance', 'sports'], ['friends to lovers', 'sports'], ['romantic', 'feel-good'], 'standard', 'Two neighbors who both dream of the pros.'],
+  ['Twilight', 2008, 'movie', ['fantasy', 'romance'], ['forbidden love', 'small town', 'love triangle'], ['romantic', 'spooky'], 'standard', 'A new girl in rainy Forks falls for a vampire.'],
+  ['Stardust', 2007, 'movie', ['fantasy', 'romance'], ['enemies to lovers', 'adventure'], ['funny', 'romantic', 'feel-good'], 'standard', 'A young man chases a fallen star that turns out to be a woman.'],
+  ['The Princess Bride', 1987, 'movie', ['fantasy', 'adventure'], ['true love', 'adventure'], ['funny', 'cozy', 'feel-good'], 'short', 'Pirates, giants, revenge and true love.'],
+  ['Emma.', 2020, 'movie', ['period', 'rom-com'], ['friends to lovers', 'period drama'], ['funny', 'cozy'], 'standard', 'A meddling matchmaker learns she cannot arrange everything.'],
+  ['Little Women', 2019, 'movie', ['period', 'drama'], ['found family', 'period drama'], ['cozy', 'tearjerker'], 'standard', 'Four sisters grow up in Civil War-era Massachusetts.'],
+  ['The Hunger Games', 2012, 'movie', ['dystopia', 'action'], ['survival', 'chosen one'], ['thrilling'], 'standard', 'A volunteer tribute fights for her life in a televised arena.'],
+  ['Dune', 2021, 'movie', ['sci-fi'], ['chosen one', 'survival'], ['epic', 'thrilling'], 'epic', 'A noble heir arrives on the most dangerous planet in the universe.'],
+  ['Interstellar', 2014, 'movie', ['sci-fi'], ['time travel', 'found family'], ['epic', 'mind-bending', 'tearjerker'], 'epic', 'Astronauts search for a new home as time slips away from them.'],
+  ['Inception', 2010, 'movie', ['sci-fi', 'thriller'], ['heist', 'twist ending'], ['mind-bending', 'thrilling'], 'standard', 'A crew steals secrets from inside dreams.'],
+  ['Knives Out', 2019, 'movie', ['mystery'], ['whodunit', 'twist ending'], ['funny', 'thrilling', 'cozy'], 'standard', 'A detective untangles a rich family’s lies after a death.'],
+  ['Gone Girl', 2014, 'movie', ['thriller'], ['twist ending'], ['dark', 'thrilling'], 'standard', 'A wife vanishes and her husband becomes the suspect.'],
+  ['A Simple Favor', 2018, 'movie', ['thriller', 'comedy'], ['twist ending', 'whodunit'], ['funny', 'dark'], 'standard', 'A mommy vlogger investigates her glamorous friend’s disappearance.'],
+  ['Get Out', 2017, 'movie', ['horror'], ['twist ending', 'meet the family'], ['dark', 'spooky', 'thrilling'], 'short', 'A weekend meeting the girlfriend’s parents goes very wrong.'],
+  ['The Conjuring', 2013, 'movie', ['horror'], ['haunted'], ['spooky', 'thrilling'], 'standard', 'Paranormal investigators help a family in a farmhouse.'],
+  ['Scream', 1996, 'movie', ['horror'], ['whodunit', 'small town', 'high school'], ['spooky', 'funny'], 'standard', 'A masked killer who knows all the horror movie rules.'],
+  ['Mean Girls', 2004, 'movie', ['comedy'], ['high school'], ['funny', 'feel-good'], 'short', 'The new girl infiltrates the Plastics.'],
+  ['Legally Blonde', 2001, 'movie', ['comedy'], ['underdog', 'legal'], ['funny', 'feel-good'], 'short', 'Elle Woods takes Harvard Law by storm.'],
+  ['Clueless', 1995, 'movie', ['comedy'], ['high school', 'friends to lovers'], ['funny', 'cozy'], 'short', 'A Beverly Hills teen plays matchmaker.'],
+  ['The Devil Wears Prada', 2006, 'movie', ['comedy', 'drama'], ['workplace', 'underdog'], ['funny', 'feel-good'], 'standard', 'An assistant survives the fashion world’s most feared editor.'],
+  ['Mamma Mia!', 2008, 'movie', ['musical'], ['found family', 'summer'], ['feel-good', 'funny'], 'standard', 'Three possible dads arrive on a Greek island for a wedding.'],
+  ['Barbie', 2023, 'movie', ['comedy'], ['adventure', 'found family'], ['funny', 'feel-good'], 'standard', 'Barbie leaves Barbieland for the real world.'],
+  ['Bridesmaids', 2011, 'movie', ['comedy'], ['found family', 'friends'], ['funny'], 'standard', 'A maid of honor whose life is falling apart.'],
+  ['The Grand Budapest Hotel', 2014, 'movie', ['comedy', 'adventure'], ['heist', 'found family'], ['funny', 'cozy'], 'short', 'A legendary concierge and his lobby boy on the run.'],
+  ['Everything Everywhere All at Once', 2022, 'movie', ['sci-fi', 'comedy'], ['found family', 'chosen one'], ['mind-bending', 'tearjerker', 'funny'], 'standard', 'A laundromat owner jumps across the multiverse.'],
+  ['Spider-Man: Into the Spider-Verse', 2018, 'movie', ['animation', 'action'], ['chosen one', 'found family'], ['feel-good', 'thrilling'], 'standard', 'Miles Morales meets Spider-People from other dimensions.'],
+  ['Spirited Away', 2001, 'movie', ['animation', 'fantasy'], ['adventure', 'found family'], ['cozy', 'epic'], 'standard', 'A girl works in a bathhouse for spirits to save her parents.'],
+  ['Harry Potter and the Sorcerer’s Stone', 2001, 'movie', ['fantasy'], ['magic school', 'chosen one', 'found family'], ['cozy', 'feel-good'], 'epic', 'An orphan learns he is a wizard.'],
+  ['The Lord of the Rings: The Fellowship of the Ring', 2001, 'movie', ['fantasy', 'adventure'], ['chosen one', 'found family', 'adventure'], ['epic'], 'epic', 'Nine companions set out to destroy a ring.'],
+  ['Top Gun: Maverick', 2022, 'movie', ['action'], ['second chance', 'underdog'], ['thrilling', 'feel-good'], 'standard', 'Maverick trains a new class of pilots for an impossible mission.'],
+  ['Mad Max: Fury Road', 2015, 'movie', ['action'], ['survival', 'road trip'], ['thrilling', 'epic'], 'standard', 'A two-hour chase across the desert.'],
+  ['Ocean’s Eleven', 2001, 'movie', ['crime'], ['heist', 'found family'], ['funny', 'thrilling'], 'standard', 'Eleven experts rob three Vegas casinos at once.'],
+  ['Catch Me If You Can', 2002, 'movie', ['crime', 'drama'], ['cat and mouse', 'underdog'], ['thrilling', 'funny'], 'standard', 'A teen con artist and the FBI agent chasing him.'],
+  ['Bridgerton', 2020, 'show', ['romance', 'period'], ['fake dating', 'enemies to lovers', 'period drama', 'slow burn'], ['romantic', 'cozy'], 'series', 'Regency London’s marriage season, one sibling at a time.'],
+  ['Outlander', 2014, 'show', ['romance', 'fantasy'], ['time travel', 'forbidden love', 'period drama'], ['romantic', 'epic'], 'series', 'A WWII nurse falls through time into 1700s Scotland.'],
+  ['Gilmore Girls', 2000, 'show', ['drama', 'comedy'], ['small town', 'found family', 'love triangle'], ['cozy', 'funny'], 'series', 'A mother and daughter, coffee and fast talk in Stars Hollow.'],
+  ['Heartstopper', 2022, 'show', ['romance'], ['friends to lovers', 'high school'], ['cozy', 'feel-good', 'romantic'], 'series', 'Two British schoolboys fall for each other.'],
+  ['The Summer I Turned Pretty', 2022, 'show', ['romance'], ['love triangle', 'summer', 'friends to lovers'], ['romantic'], 'series', 'Summers at the beach house and two brothers.'],
+  ['Normal People', 2020, 'show', ['romance', 'drama'], ['second chance', 'slow burn'], ['tearjerker', 'romantic'], 'limited', 'Two teens from a small Irish town keep finding each other.'],
+  ['One Day', 2024, 'show', ['romance', 'drama'], ['friends to lovers', 'slow burn'], ['tearjerker', 'romantic'], 'limited', 'Two people, the same day, every year for twenty years.'],
+  ['Wednesday', 2022, 'show', ['mystery', 'fantasy'], ['magic school', 'whodunit'], ['spooky', 'funny'], 'series', 'Wednesday Addams solves murders at Nevermore Academy.'],
+  ['Stranger Things', 2016, 'show', ['sci-fi', 'horror'], ['small town', 'found family'], ['spooky', 'thrilling'], 'series', 'Kids in 1980s Indiana face monsters from another dimension.'],
+  ['Ted Lasso', 2020, 'show', ['comedy', 'sports'], ['underdog', 'found family', 'sports'], ['feel-good', 'funny', 'cozy'], 'series', 'An American football coach takes over a London soccer club.'],
+  ['Schitt’s Creek', 2015, 'show', ['comedy'], ['small town', 'found family'], ['funny', 'feel-good', 'cozy'], 'series', 'A rich family loses everything and moves to a tiny town.'],
+  ['Abbott Elementary', 2021, 'show', ['comedy'], ['workplace', 'slow burn'], ['funny', 'feel-good'], 'series', 'Teachers at an underfunded Philadelphia school.'],
+  ['The Office', 2005, 'show', ['comedy'], ['workplace', 'slow burn'], ['funny', 'cozy'], 'series', 'A mockumentary about a paper company office.'],
+  ['New Girl', 2011, 'show', ['comedy'], ['found family', 'friends to lovers'], ['funny', 'cozy'], 'series', 'Jess moves in with three guys.'],
+  ['Only Murders in the Building', 2021, 'show', ['mystery', 'comedy'], ['whodunit', 'found family'], ['funny', 'cozy'], 'series', 'Three neighbors start a true-crime podcast.'],
+  ['Big Little Lies', 2017, 'show', ['drama', 'mystery'], ['whodunit', 'small town'], ['dark', 'thrilling'], 'series', 'A murder at a school fundraiser in Monterey.'],
+  ['The White Lotus', 2021, 'show', ['drama', 'comedy'], ['whodunit', 'vacation'], ['dark', 'funny'], 'series', 'Guests and staff at a luxury resort, and a body.'],
+  ['Shadow and Bone', 2021, 'show', ['fantasy'], ['chosen one', 'heist', 'found family'], ['epic', 'thrilling'], 'series', 'A soldier discovers a power that could save her war-torn country.'],
+  ['House of the Dragon', 2022, 'show', ['fantasy'], ['forbidden love', 'chosen one'], ['dark', 'epic'], 'series', 'The Targaryen civil war, 200 years before Game of Thrones.'],
+  ['Squid Game', 2021, 'show', ['thriller'], ['survival'], ['dark', 'thrilling'], 'series', 'Desperate players compete in deadly children’s games.'],
+  ['Severance', 2022, 'show', ['sci-fi', 'thriller'], ['workplace', 'twist ending'], ['mind-bending', 'thrilling'], 'series', 'Workers whose memories are split between office and home.'],
+  ['The Bear', 2022, 'show', ['drama', 'comedy'], ['workplace', 'found family'], ['thrilling', 'tearjerker'], 'series', 'A fine-dining chef takes over his family’s sandwich shop.'],
+  ['Fleabag', 2016, 'show', ['comedy', 'drama'], ['forbidden love'], ['funny', 'tearjerker'], 'series', 'A woman in London talks to the camera about her messy life.'],
+  ['Emily in Paris', 2020, 'show', ['rom-com'], ['love triangle', 'workplace'], ['funny', 'romantic'], 'series', 'A Chicago marketer moves to Paris.'],
+  ['Virgin River', 2019, 'show', ['romance', 'drama'], ['small town', 'second chance', 'slow burn'], ['cozy', 'romantic'], 'series', 'A nurse starts over in a tiny California town.'],
+  ['Never Have I Ever', 2020, 'show', ['comedy'], ['high school', 'love triangle'], ['funny', 'feel-good'], 'series', 'A teen tries to upgrade her social status.'],
+  ['Ginny & Georgia', 2021, 'show', ['drama', 'mystery'], ['small town', 'twist ending'], ['dark', 'funny'], 'series', 'A young mom with secrets and her teen daughter.'],
+  ['Suits', 2011, 'show', ['drama'], ['legal', 'workplace', 'slow burn'], ['thrilling', 'funny'], 'series', 'A college dropout with a photographic memory works at a top law firm.'],
+  ['How to Get Away with Murder', 2014, 'show', ['thriller', 'drama'], ['legal', 'twist ending', 'whodunit'], ['dark', 'thrilling'], 'series', 'A law professor and her students get tangled in a murder.']
+];
+/* Premieres announced as of December 2026. Dates can move. */
+window.RELEASES = [
+  ['Baywatch', 'show', '2027-01-06', 'Fox'],
+  ['The Wanted Man', 'show', '2027-01-06', 'Apple TV'],
+  ['3 Body Problem season 2', 'show', '2027-01-14', 'Netflix'],
+  ['Children of Blood and Bone', 'movie', '2027-01-15', 'In theaters'],
+  ['Ahsoka season 2', 'show', '2027-01-20', 'Disney+'],
+  ['Ginny & Georgia season 4', 'show', '2027-01-21', 'Netflix'],
+  ['Neuromancer', 'show', '2027-01-22', 'Apple TV'],
+  ['She’s Fine', 'show', '2027-01-27', 'Apple TV'],
+  ['The Spot', 'show', '2027-02-10', 'Hulu'],
+  ['The Nightingale', 'movie', '2027-02-12', 'In theaters'],
+  ['Gatto', 'movie', '2027-03-05', 'In theaters'],
+  ['The Morning Show season 5', 'show', '2027-03-31', 'Apple TV'],
+  ['Beach Read', 'movie', '2027-05-07', 'In theaters']
+];
+
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const nice = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return d ? `${MON[m - 1]} ${d}, ${y}` : `${MON[m - 1]} ${y}`; };
+const normT = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/&/g, 'and').replace(/\(.*?\)/g, '').replace(/[:\-–—].*$/, '').replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/* ---------- storage: the artifact's database on claude.ai, this browser otherwise ---------- */
+const KEY = 'marquee-tracker-v1';
+const COLS = ['log', 'stars', 'list', 'challenges', 'releases', 'settings'];
+let S = Object.fromEntries(COLS.map(c => [c, {}])), db = null, readOnly = false;
+function loadLocal() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) for (const c of COLS) S[c] = j[c] || {}; } catch { } }
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('This browser would not save. Tap Back up to keep a copy.'); } }
+function fail(e) { if (e && e.code === 'invalid_argument') { readOnly = true; note('You can look around, but only the owner can change this tracker.'); } else toast('That change did not save. Check your connection and try again.'); }
+async function put(col, id, data) {
+  if (readOnly) return toast('This view is read-only.');
+  S[col] = { ...S[col], [id]: data }; render();
+  if (db) { try { await db.doc(col + '/' + id).set(data); } catch (e) { fail(e); } } else saveLocal();
+}
+async function del(col, id) {
+  if (readOnly) return toast('This view is read-only.');
+  const o = { ...S[col] }; delete o[id]; S[col] = o; render();
+  if (db) { try { await db.doc(col + '/' + id).delete(); } catch (e) { fail(e); } } else saveLocal();
+}
+function note(t) { $('#note').textContent = t || ''; }
+let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2600); }
+
+/* ---------- settings and palettes ---------- */
+const PAL = {
+  premiere: { n: 'Premiere night', light: false, v: {} },
+  golden: { n: 'Golden age', light: true, v: { '--bg': '#f5ecdb', '--bg2': '#efe2c8', '--card': '#fffaf0', '--card2': '#fbf1de', '--line': '#e0cda6', '--ink': '#2a1a14', '--soft': '#7a6450', '--gold': '#b88a2e', '--gold2': '#8a5f12', '--red': '#9b1c24', '--red2': '#b8323b', '--tile': '#3b3533', '--speck': '#5c5450' } },
+  pink: { n: 'Pink carpet', light: true, v: { '--bg': '#fbeef1', '--bg2': '#f7e2e8', '--card': '#fff8fa', '--card2': '#fdeef3', '--line': '#efcbd7', '--ink': '#3a1f2b', '--soft': '#8a6676', '--gold': '#c9a04a', '--gold2': '#9a6f1c', '--red': '#d9578f', '--red2': '#ec86b0', '--tile': '#4a3b42', '--speck': '#6a5862', '--starc': '#f3a3c3' } }
+};
+const set = () => ({ goal: 6, palette: 'premiere', title: 'Marquee', ...(S.settings.main || {}) });
+function applyTheme() {
+  const s = set(), p = PAL[s.palette] || PAL.premiere, r = document.documentElement;
+  for (const k of ['--bg', '--bg2', '--card', '--card2', '--line', '--ink', '--soft', '--gold', '--gold2', '--red', '--red2', '--tile', '--speck', '--starc']) r.style.removeProperty(k);
+  for (const [k, v] of Object.entries(p.v)) r.style.setProperty(k, v);
+  r.style.colorScheme = p.light ? 'light' : 'dark'; document.body.classList.toggle('light', p.light);
+  $('#ttl').textContent = s.title || 'Marquee'; document.title = s.title || 'Marquee';
+}
+
+/* ---------- derived data ---------- */
+const entries = () => Object.entries(S.log).map(([id, e]) => ({ id, ...e }));
+const gname = e => (e.group || '').trim() || e.title;
+function starList() {
+  const m = new Map();
+  for (const e of entries()) {
+    const n = gname(e), id = slug(n);
+    if (!m.has(id)) m.set(id, { id, name: n, items: [], last: '', movies: 0, shows: 0 });
+    const g = m.get(id); g.items.push(e); if ((e.date || '') > g.last) g.last = e.date || ''; e.type === 'show' ? g.shows++ : g.movies++;
+  }
+  for (const g of m.values()) { const r = g.items.filter(e => e.rating > 0); g.avg = r.length ? r.reduce((a, e) => a + e.rating, 0) / r.length : 0; g.kind = g.shows > g.movies ? 'show' : 'movie'; g.meta = S.stars[g.id] || {}; }
+  return [...m.values()];
+}
+const watchDays = () => new Set(entries().map(e => e.date).filter(Boolean));
+function streak() {
+  const ds = watchDays(); let n = 0; const d = new Date();
+  if (!ds.has(dstr(d))) d.setDate(d.getDate() - 1);
+  while (ds.has(dstr(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function bestStreak(from, to) {
+  const ds = [...watchDays()].filter(x => (!from || x >= from) && (!to || x <= to)).sort(); let best = 0, run = 0, prev = null;
+  for (const x of ds) { const d = new Date(x + 'T12:00'); if (prev && (d - prev) / 864e5 === 1) run++; else run = 1; best = Math.max(best, run); prev = d; }
+  return best;
+}
+
+/* ---------- art ---------- */
+const STARPTS = (() => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 19 : 47; p.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (52 + r * Math.sin(a)).toFixed(1)); } return p.join(' '); })();
+const EMB = { movie: '<g fill="none" stroke="#f1d28a" stroke-width="1.6"><rect x="42" y="64" width="13" height="9" rx="1.5"/><path d="M55 66l5-3v11l-5-3"/><circle cx="45" cy="61" r="2.6"/><circle cx="51.5" cy="61" r="2.6"/></g>', show: '<g fill="none" stroke="#f1d28a" stroke-width="1.6"><rect x="41" y="61" width="18" height="12" rx="2"/><path d="M46 58l4 3l4-3M45 76h10"/></g>' };
+function starSvg(kind, color) {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="br${kind}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d98f"/><stop offset=".5" stop-color="#b8862f"/><stop offset="1" stop-color="#f1d28a"/></linearGradient></defs>
+  <polygon points="${STARPTS}" fill="${color || 'var(--starc)'}" stroke="url(#br${kind})" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="${STARPTS}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width=".8" transform="translate(50 52) scale(.86) translate(-50 -52)"/>
+  <circle cx="50" cy="67.5" r="11" fill="rgba(0,0,0,.18)" stroke="#d9b264" stroke-width="1.2"/>${EMB[kind] || EMB.movie}</svg>`;
+}
+const POSTER = [['#7a1420', '#e2b65a'], ['#1d3557', '#e63946'], ['#2b2d42', '#ef8354'], ['#3a0ca3', '#f72585'], ['#14532d', '#d9f99d'], ['#3d0a1b', '#ff7aa2'], ['#0f3d3e', '#f2cc8f'], ['#4a1942', '#f5c3c2'], ['#111827', '#60a5fa'], ['#5b2a86', '#ffb3c6'], ['#422006', '#fbbf24'], ['#1e293b', '#a5b4fc']];
+const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function poster(e, small) {
+  const [a, b] = POSTER[hash(gname(e) + (small ? '' : e.title)) % POSTER.length];
+  return `<div class="poster" style="background:radial-gradient(circle at 70% 20%,${b}88,transparent 55%),linear-gradient(165deg,${a},#0b0508)"><span class="pk">${e.type === 'show' ? 'SERIES' : 'FILM'}</span><div class="pt">${esc(e.title)}</div><div class="py">${esc(e.season || e.year || '')}</div></div>`;
+}
+const STAR_ON = '#f0c24b', STAR_OFF = '#8a7a66';
+function starsView(r) { const n = Math.round(r || 0); return `<span class="stars" aria-label="${n} of 5 stars">${[1, 2, 3, 4, 5].map(i => `<span style="color:${i <= n ? STAR_ON : STAR_OFF};font-size:18px">${i <= n ? '★' : '☆'}</span>`).join('')}</span>`; }
+function starsEdit(id, r) { const n = Math.round(r || 0); return `<span class="stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-act="rate" data-id="${esc(id)}" data-v="${i}" aria-label="${i} star${i > 1 ? 's' : ''}" style="color:${i <= n ? STAR_ON : STAR_OFF}">${i <= n ? '★' : '☆'}</button>`).join('')}</span>`; }
+
+/* ---------- views ---------- */
+const V = { view: 'stars', sel: { tropes: [], moods: [], type: '', length: '', genre: '' }, sugSkip: [], hit: null };
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'stars';
+  V.view = h.startsWith('s-') ? 'stage' : h.startsWith('c-') ? 'ch' : h; V.arg = h.slice(2);
+  if (!['stars', 'stage', 'log', 'list', 'box', 'discover', 'challenges', 'ch'].includes(V.view)) V.view = 'stars';
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + V.view));
+  const nv = { stage: 'stars', ch: 'challenges' }[V.view] || V.view;
+  $$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + nv));
+  render(); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+function render() {
+  applyTheme(); renderChips(); renderReminders();
+  ({ stars: renderWalk, stage: renderStage, log: renderLog, list: renderList, box: renderBox, discover: renderDiscover, challenges: renderChallenges, ch: renderCh })[V.view]?.();
+}
+function renderChips() {
+  const es = entries(), hrs = Math.round(es.reduce((a, e) => a + (+e.mins || 0), 0) / 60), rated = es.filter(e => e.rating > 0);
+  $('#chips').innerHTML = [[es.filter(e => e.type !== 'show').length, 'films'], [es.filter(e => e.type === 'show').length, 'seasons'], [starList().length, 'stars'], [rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(1) : '–', 'avg rating'], [streak(), 'day streak']].map(([b, s]) => `<div class="chip"><b>${b}</b><span>${s}</span></div>`).join('') + (hrs ? `<div class="chip"><b>${hrs}</b><span>hours</span></div>` : '');
+}
+
+function renderWalk() {
+  const so = $('#sort').value; let gs = starList();
+  gs.sort({ az: (a, b) => a.name.localeCompare(b.name), most: (a, b) => b.items.length - a.items.length, best: (a, b) => b.avg - a.avg, new: (a, b) => b.last.localeCompare(a.last) }[so]);
+  $('#starnames').innerHTML = gs.map(g => `<option value="${esc(g.name)}">`).join('');
+  $('#walk').innerHTML = gs.length ? `<div class="walk">${gs.map(g => `<button class="tile${V.hit === g.id ? ' hit' : ''}" data-act="go" data-h="s-${esc(g.id)}" data-sid="${esc(g.id)}" title="${esc(g.name)}">${starSvg(g.kind, g.meta.color)}<span class="nm">${esc(g.name)}</span><span class="ct">${g.items.length} ${g.kind === 'show' ? (g.items.length === 1 ? 'season' : 'seasons') : (g.items.length === 1 ? 'film' : 'films')}${g.avg ? ' · ' + '★'.repeat(Math.round(g.avg)) : ''}</span></button>`).join('')}</div>`
+    : `<div class="empty"><p style="font-size:18px;margin:0 0 10px">The walk is empty, waiting for its first star.</p><button class="btn" data-act="add">Log your first watch</button> <button class="btn ghost" data-act="import">Import from Letterboxd</button></div>`;
+  V.hit = null;
+}
+$('#sort').onchange = () => renderWalk();
+$('#q').addEventListener('change', e => findStar(e.target.value));
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') findStar(e.target.value); });
+function findStar(q) {
+  q = q.trim().toLowerCase(); if (!q) return; const gs = starList();
+  const g = gs.find(g => g.name.toLowerCase() === q) || gs.find(g => g.name.toLowerCase().includes(q)) || gs.find(g => g.items.some(e => e.title.toLowerCase().includes(q)));
+  if (!g) return toast(`No star matches "${q}" yet.`);
+  V.hit = g.id; renderWalk(); document.querySelector(`.tile[data-sid="${CSS.escape(g.id)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderStage() {
+  const g = starList().find(g => g.id === V.arg), box = $('#v-stage');
+  if (!g) { box.innerHTML = `<p><a href="#stars">‹ Back to the walk</a></p><div class="empty">This star isn’t on the walk anymore.</div>`; return; }
+  const items = [...g.items].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  box.innerHTML = `<p style="margin-top:20px"><a href="#stars">‹ Back to the walk</a></p>
+  <div class="card"><div class="stagehd"><div class="tile">${starSvg(g.kind, g.meta.color)}<span class="nm">${esc(g.name)}</span></div>
+    <div class="grow"><h2 style="font-size:34px">${esc(g.name)}</h2><p class="sub">${g.meta.tag ? esc(g.meta.tag) + ' · ' : ''}${g.items.length} ${g.kind === 'show' ? 'seasons' : 'films'} on this soundstage${g.avg ? ' · average ' + g.avg.toFixed(1) + ' stars' : ''}</p>
+    <div class="row"><button class="btn" data-act="add" data-g="${esc(g.name)}" data-k="${g.kind}">Add to this star</button><button class="btn ghost" data-act="star-edit" data-id="${esc(g.id)}" data-n="${esc(g.name)}">Restyle star</button></div></div></div>
+    <div class="reel">${items.map(e => `<div class="ent">${poster(e)}<div>${starsEdit(e.id, e.rating)}</div><div class="meta">${e.date ? 'Watched ' + nice(e.date) : 'No date yet'}${e.where ? ' · ' + esc(e.where) : ''}${e.rewatch ? ' · rewatch' : ''}</div>${e.notes ? `<div class="meta" style="font-style:italic">“${esc(e.notes)}”</div>` : ''}<div><button class="btn ghost sm" data-act="edit" data-id="${esc(e.id)}">Edit</button></div></div>`).join('')}</div></div>`;
+}
+
+function renderLog() {
+  const q = $('#lq').value.trim().toLowerCase(), t = $('#lt').value, so = $('#ls').value;
+  let es = entries().filter(e => (!t || e.type === t) && (!q || [e.title, e.group, e.genre, e.where, e.season].join(' ').toLowerCase().includes(q)));
+  es.sort({ date: (a, b) => (b.date || '').localeCompare(a.date || ''), rating: (a, b) => (b.rating || 0) - (a.rating || 0), az: (a, b) => a.title.localeCompare(b.title) }[so]);
+  $('#lg').innerHTML = es.length ? es.map(e => `<div class="lrow">${poster(e, true)}<div><h3>${esc(e.title)}${e.season ? ` <span class="pill">${esc(e.season)}</span>` : ''}${e.fav ? ' <span title="Favorite">♥</span>' : ''}</h3>${starsEdit(e.id, e.rating)}<div class="meta">${[e.type === 'show' ? 'Show' : 'Movie', e.genre, e.date ? nice(e.date) : 'no date', e.where, e.rewatch ? 'rewatch' : '', e.mins ? e.mins + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn ghost sm" data-act="edit" data-id="${esc(e.id)}">Edit</button></div>`).join('') : `<div class="empty">${entries().length ? 'Nothing matches that search.' : 'Your log is empty. Log a watch, or import your Letterboxd history.'}</div>`;
+}
+['#lq', '#lt', '#ls'].forEach(s => $(s).addEventListener('input', renderLog));
+
+function renderList() {
+  const items = Object.entries(S.list).map(([id, x]) => ({ id, ...x })), now = today().slice(0, 7);
+  const ms = [...new Set([now, ...items.map(x => x.month)])].sort();
+  $('#lf').m.value ||= now;
+  $('#months').innerHTML = ms.map(m => { const xs = items.filter(x => x.month === m); return `<div class="month"><h3>${nice(m)}${m === now ? ' <span class="pill">this month</span>' : ''}</h3>${xs.length ? xs.map(x => `<div class="tk${x.done ? ' done' : ''}"><input type="checkbox" data-act="tick" data-id="${esc(x.id)}" ${x.done ? 'checked' : ''} aria-label="Watched"><span class="grow">${esc(x.title)} <small style="color:var(--soft)">${x.kind === 'show' ? 'show' : 'movie'}</small></span><button class="x" data-act="unlist" data-id="${esc(x.id)}" aria-label="Remove">✕</button></div>`).join('') : '<p class="sub" style="margin:0">Nothing planned yet.</p>'}</div>`; }).join('');
+}
+$('#lf').onsubmit = e => { e.preventDefault(); const f = e.target; put('list', uid(), { title: f.t.value.trim(), kind: f.k.value, month: f.m.value, done: false }); f.t.value = ''; toast('Added to your watchlist.'); };
+
+/* ---------- box office ---------- */
+const LEVELS = [[0, 'Extra'], [10, 'Supporting role'], [30, 'Lead'], [75, 'Star'], [150, 'Icon'], [300, 'Legend']];
+function renderBox() {
+  const es = entries(), n = es.length, lv = [...LEVELS].reverse().find(([k]) => n >= k), nx = LEVELS.find(([k]) => k > n);
+  const lit = Math.min(60, n), s = set(), m = today().slice(0, 7), thisM = es.filter(e => (e.date || '').startsWith(m)).length;
+  const months = []; { const d = new Date(); d.setDate(1); for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push(`${x.getFullYear()}-${pad(x.getMonth() + 1)}`); } }
+  const cnt = months.map(k => es.filter(e => (e.date || '').startsWith(k)).length), mx = Math.max(1, ...cnt);
+  const gen = {}; es.forEach(e => (e.genre || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean).forEach(x => gen[x] = (gen[x] || 0) + 1));
+  const topG = Object.entries(gen).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', ');
+  const ds = watchDays(), d0 = new Date(); d0.setDate(1); const first = d0.getDay(), dim = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  const rated = es.filter(e => e.rating > 0), hrs = Math.round(es.reduce((a, e) => a + (+e.mins || 0), 0) / 60);
+  $('#v-box').innerHTML = `<div class="card"><h2>Your name in lights</h2><p class="sub">A bulb lights up for every title you log. You are billed as <b style="color:var(--gold2)">${lv[1]}</b>${nx ? `, ${nx[0] - n} more to reach ${nx[1]}` : ', the top of the bill'}.</p>
+    <div class="sign">${Array.from({ length: 60 }, (_, i) => `<div class="bulb${i < lit ? ' on' : ''}"></div>`).join('')}</div>${n > 60 ? `<p class="sub">The sign is fully lit, plus ${n - 60} more.</p>` : ''}</div>
+  <div class="card"><h2>This month</h2><p class="sub">${thisM} of ${s.goal} titles this month.</p><div class="bar"><i style="width:${Math.min(100, thisM / s.goal * 100)}%"></i></div>
+    <div class="row" style="margin-top:12px"><label class="row" style="color:var(--soft)">Monthly goal <input id="goal" type="number" min="1" max="200" value="${s.goal}" style="width:90px"></label></div>
+    <div class="pop" style="margin-top:18px"><div><p class="sub" style="margin:0 0 8px">Watch days in ${MON[d0.getMonth()]} · current streak <b style="color:var(--gold2)">${streak()} days</b>, best ever ${bestStreak()}</p><div class="cal">${'<span style="visibility:hidden"></span>'.repeat(first)}${Array.from({ length: dim }, (_, i) => { const k = `${m}-${pad(i + 1)}`; return `<span class="${ds.has(k) ? 'on' : ''}">${i + 1}</span>`; }).join('')}</div></div>
+    <div class="grow" style="min-width:260px"><p class="sub" style="margin:0">Titles per month, last 12 months</p><div class="mbars">${months.map((k, i) => `<div><span>${cnt[i] || ''}</span><i style="height:${cnt[i] / mx * 110 + 2}px"></i>${MON[+k.slice(5) - 1][0]}</div>`).join('')}</div></div></div></div>
+  <div class="card"><h2>Box office totals</h2><div class="statg">${[[n, 'titles logged'], [es.filter(e => e.type !== 'show').length, 'films'], [es.filter(e => e.type === 'show').length, 'seasons of TV'], [starList().length, 'stars on the walk'], [rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(2) : '–', 'average rating'], [es.filter(e => Math.round(e.rating) === 5).length, 'five-star picks'], [es.filter(e => e.rewatch).length, 'rewatches'], [hrs || '–', 'hours logged']].map(([b, t]) => `<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('')}</div>${topG ? `<p class="sub" style="margin-top:12px">Your top genres: <b>${esc(topG)}</b></p>` : ''}</div>`;
+  $('#goal').onchange = e => { const v = Math.max(1, +e.target.value || 1); put('settings', 'main', { ...set(), goal: v }); };
+}
+
+/* ---------- discover ---------- */
+const releases = () => {
+  const out = window.RELEASES.map(([t, k, d, w]) => ({ id: 'r-' + slug(t), title: t, kind: k, date: d, where: w, seed: true, ...(S.releases['r-' + slug(t)] || {}) }));
+  for (const [id, r] of Object.entries(S.releases)) if (!id.startsWith('r-')) out.push({ id, ...r });
+  return out.filter(r => !r.hidden).sort((a, b) => a.date.localeCompare(b.date));
+};
+const daysTo = d => Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+function renderReminders() {
+  const rs = releases().filter(r => r.remind && !r.seen && daysTo(r.date) <= 7 && daysTo(r.date) >= -14);
+  $('#rem').innerHTML = rs.length ? `<b style="color:var(--gold2)">Coming to a screen near you:</b> ${rs.map(r => `${esc(r.title)} ${daysTo(r.date) > 0 ? `in ${daysTo(r.date)} day${daysTo(r.date) > 1 ? 's' : ''}` : daysTo(r.date) === 0 ? 'today' : 'is out now'} (${esc(r.where)}) <button class="btn ghost sm" data-act="rel-seen" data-id="${esc(r.id)}">Got it</button>`).join(' · ')}` : '';
+}
+const TROPES = [...new Set(window.CATALOG.flatMap(c => c[4]))].sort(), MOODS = [...new Set(window.CATALOG.flatMap(c => c[5]))].sort(), GENRES = [...new Set(window.CATALOG.flatMap(c => c[3]))].sort();
+const LENS = { short: 'Under 100 min', standard: 'A regular movie night', epic: 'Epic (2.5 hrs+)', limited: 'One-season binge', series: 'A long series' };
+function sugPool() {
+  const seen = new Set(entries().map(e => normT(e.title))), s = V.sel;
+  return window.CATALOG.filter(c => !seen.has(normT(c[0])) && !V.sugSkip.includes(c[0]) && (!s.type || c[2] === s.type) && (!s.length || c[6] === s.length) && (!s.genre || c[3].includes(s.genre)))
+    .map(c => ({ c, score: s.tropes.filter(t => c[4].includes(t)).length * 2 + s.moods.filter(m => c[5].includes(m)).length }))
+    .filter(x => (!s.tropes.length || s.tropes.some(t => x.c[4].includes(t))) && (!s.moods.length || s.moods.some(m => x.c[5].includes(m))))
+    .sort((a, b) => b.score - a.score || Math.random() - .5);
+}
+function renderDiscover() {
+  const s = V.sel, pool = sugPool(), top = pool[0];
+  const chipRow = (key, arr, multi, labels) => `<div class="picks">${arr.map(v => `<button class="pick${(multi ? s[key].includes(v) : s[key] === v) ? ' on' : ''}" data-act="sel" data-k="${key}" data-v="${esc(v)}">${esc(labels ? labels[v] : v)}</button>`).join('')}</div>`;
+  const rs = releases();
+  $('#v-discover').innerHTML = `<div class="card"><h2>What should I watch next?</h2><p class="sub">Pick as many tropes and moods as you like, plus anything else that matters tonight. Titles already in your log are skipped.</p>
+    <b>Movie or show</b>${chipRow('type', ['movie', 'show'], false, { movie: 'Movie', show: 'Show' })}
+    <b>Genre</b>${chipRow('genre', GENRES, false)}<b>Tropes</b> <small style="color:var(--soft)">(pick several)</small>${chipRow('tropes', TROPES, true)}
+    <b>Mood</b>${chipRow('moods', MOODS, true)}<b>How long</b>${chipRow('length', Object.keys(LENS), false, LENS)}
+    ${top ? `<div class="sug"><div style="width:120px">${poster({ title: top.c[0], type: top.c[2], year: top.c[1] })}</div><div><span class="pill">${top.c[2] === 'show' ? 'Show' : 'Movie'} · ${top.c[1]} · ${esc(LENS[top.c[6]])}</span><h3 style="font-family:'Playfair Display',serif;font-size:26px;margin:8px 0">${esc(top.c[0])}</h3><p style="margin:0 0 8px">${esc(top.c[7])}</p><p class="sub">${esc([...top.c[3], ...top.c[4]].join(' · '))}</p>
+      <p class="sub">${pool.length} title${pool.length > 1 ? 's' : ''} match${pool.length > 1 ? '' : 'es'}${s.tropes.length > 1 ? `, best matches first (${s.tropes.filter(t => top.c[4].includes(t)).length} of your ${s.tropes.length} tropes)` : ''}.</p>
+      <div class="row"><button class="btn" data-act="sug-list" data-t="${esc(top.c[0])}" data-k="${top.c[2]}">Add to this month’s watchlist</button><button class="btn ghost" data-act="sug-next" data-t="${esc(top.c[0])}">Show me another</button><button class="btn ghost" data-act="sug-log" data-t="${esc(top.c[0])}" data-k="${top.c[2]}" data-y="${top.c[1]}" data-g="${esc(top.c[3][0])}">I’ve seen it</button></div></div></div>`
+    : `<div class="empty" style="margin-top:12px">Nothing matches all of that. Try fewer picks${V.sugSkip.length ? ', or <button class="btn ghost sm" data-act="sug-reset">bring back the ones you skipped</button>' : ''}.</div>`}</div>
+  <div class="card"><h2>Premieres</h2><p class="sub">Upcoming movies and shows. Turn on a reminder and a banner shows up here the week it comes out. Dates are as announced in December 2026 and can move.</p>
+    <div class="rel">${rs.map(r => `<div class="ticket"><div class="when">${nice(r.date)}</div><h3>${esc(r.title)}</h3><p class="sub" style="margin:4px 0 10px">${r.kind === 'show' ? 'Show' : 'Movie'} · ${esc(r.where || '')} · ${daysTo(r.date) > 0 ? daysTo(r.date) + ' days to go' : daysTo(r.date) === 0 ? 'out today' : 'out now'}</p>
+      <div class="row"><button class="btn sm${r.remind ? '' : ' ghost'}" data-act="rel-remind" data-id="${esc(r.id)}">${r.remind ? '🔔 Reminder on' : 'Remind me'}</button><button class="btn ghost sm" data-act="rel-list" data-id="${esc(r.id)}">Watchlist</button><button class="x" data-act="rel-hide" data-id="${esc(r.id)}" aria-label="Remove">✕</button></div></div>`).join('')}</div>
+    <form class="row" id="relf" style="margin-top:16px"><input name="t" class="grow" placeholder="Add a premiere you’re waiting for" required><select name="k"><option value="movie">Movie</option><option value="show">Show</option></select><input name="d" type="date" required><input name="w" placeholder="Where (Netflix, theaters…)" style="width:190px"><button class="btn">Add</button></form></div>`;
+  $('#relf').onsubmit = e => { e.preventDefault(); const f = e.target; put('releases', uid(), { title: f.t.value.trim(), kind: f.k.value, date: f.d.value, where: f.w.value.trim(), remind: true }); toast('Added, with a reminder on.'); };
+}
+
+/* ---------- challenges ---------- */
+const FORMATS = { list: 'Checklist of prompts', countdown: 'Countdown to zero', reel: 'Fill the popcorn bucket', stamps: 'Ticket stub card', ladder: 'Milestone ladder', streak: 'Streak goal', wheel: 'Spin the wheel' };
+const METRICS = { titles: 'Titles watched', movies: 'Movies watched', shows: 'Show seasons watched', hours: 'Hours watched', days: 'Days with a watch' };
+const y = new Date().getFullYear(), mo = new Date().getMonth(), oy = mo <= 9 ? y : y + 1, fy = mo <= 1 ? y : y + 1;
+const TPL = [
+  { name: '52 Films in a Year', blurb: 'One movie a week, all year.', format: 'reel', metric: 'movies', target: 52, from: `${y + (new Date().getMonth() === 11 ? 1 : 0)}-01-01`, to: `${y + (new Date().getMonth() === 11 ? 1 : 0)}-12-31` },
+  { name: '31 Nights of Fright', blurb: 'A scary movie every night of October.', format: 'countdown', metric: 'titles', target: 31, from: `${oy}-10-01`, to: `${oy}-10-31` },
+  { name: 'Rom-Com February', blurb: 'Fourteen love stories before Valentine’s Day is over.', format: 'stamps', metric: 'movies', target: 14, from: `${fy}-02-01`, to: `${fy}-02-28` },
+  { name: 'Decades Tour', blurb: 'One film from every decade since the golden age.', format: 'list', prompts: ['1940s', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'] },
+  { name: 'Around the World in 12 Films', blurb: 'Watch a film from each country.', format: 'list', prompts: ['France', 'South Korea', 'Japan', 'Mexico', 'India', 'Italy', 'Spain', 'Nigeria', 'Brazil', 'Germany', 'Ireland', 'Iran'] },
+  { name: 'Awards Season', blurb: 'A checklist for the weeks before the big night.', format: 'list', prompts: ['A Best Picture winner', 'A film with a famous score', 'A director’s first film', 'An animated feature', 'A documentary', 'A film not in English', 'A film from the year you were born', 'A biopic', 'A film over 3 hours', 'A cult classic'] },
+  { name: 'Finish What You Started', blurb: 'Climb the ladder by finishing show seasons.', format: 'ladder', metric: 'shows', target: 10 },
+  { name: 'Movie Night Streak', blurb: 'Watch something seven days in a row.', format: 'streak', metric: 'days', target: 7 },
+  { name: 'Genre Wheel', blurb: 'Spin for tonight’s genre.', format: 'wheel', src: 'genres', prompts: ['Rom-com', 'Horror', 'Thriller', 'Musical', 'Animated', 'Sci-fi', 'Period drama', 'Comedy', 'Documentary', 'Fantasy'] },
+  { name: 'Watchlist Roulette', blurb: 'Let the wheel pick from your watchlist.', format: 'wheel', src: 'watchlist', prompts: [] },
+  { name: '100 Hours Club', blurb: 'Log a hundred hours of screen time. Add minutes when you log.', format: 'reel', metric: 'hours', target: 100 }
+];
+const chs = () => Object.entries(S.challenges).map(([id, c]) => ({ id, ...c }));
+function chProgress(c) {
+  const es = entries().filter(e => (!c.from || (e.date && e.date >= c.from)) && (!c.to || (e.date && e.date <= c.to)));
+  if (c.format === 'list') { const n = (c.prompts || []).length; return [Object.values(c.checks || {}).filter(Boolean).length, n]; }
+  if (c.format === 'wheel') return [(c.spins || []).filter(s => s.done).length, (c.spins || []).length || 0];
+  if (c.format === 'streak' || c.metric === 'days') return [c.format === 'streak' ? bestStreak(c.from, c.to) : new Set(es.map(e => e.date)).size, c.target];
+  const v = { titles: es.length, movies: es.filter(e => e.type !== 'show').length, shows: es.filter(e => e.type === 'show').length, hours: Math.floor(es.reduce((a, e) => a + (+e.mins || 0), 0) / 60) }[c.metric || 'titles'];
+  return [v, c.target];
+}
+function renderChallenges() {
+  const cs = chs();
+  $('#v-challenges').innerHTML = `<div class="card"><h2>Your challenges</h2><p class="sub">Progress fills in by itself from your screening log.</p>
+    ${cs.length ? `<div class="chs">${cs.map(c => { const [p, t] = chProgress(c); return `<button class="chc" data-act="go" data-h="c-${esc(c.id)}"><span class="pill">${esc(FORMATS[c.format])}</span><b style="font-family:'Playfair Display',serif;font-size:19px;color:var(--gold2)">${esc(c.name)}</b><span class="sub" style="margin:0">${c.format === 'wheel' ? `${t} spin${t === 1 ? '' : 's'}, ${p} watched` : `${Math.min(p, t)} of ${t}`}</span>${c.format !== 'wheel' ? `<div class="bar"><i style="width:${t ? Math.min(100, p / t * 100) : 0}%"></i></div>` : ''}</button>`; }).join('')}</div>` : '<div class="empty">No challenges yet. Start one from the ideas below or build your own.</div>'}
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="ch-new">Build your own</button><button class="btn ghost" data-act="spin-quick">Quick spin: pick from my watchlist</button></div></div>
+  <div class="card"><h2>Challenge ideas</h2><p class="sub">Popular movie and TV challenges. Tap one to add it, then change anything you like.</p><div class="tpls">${TPL.map((t, i) => `<button class="tpl" data-act="tpl" data-i="${i}"><span class="pill">${esc(FORMATS[t.format])}</span><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span></button>`).join('')}</div></div>`;
+}
+function chForm(c = {}) {
+  openM(`<h2>${c.id ? 'Edit challenge' : 'Build a challenge'}</h2><form class="fld" id="cf"><label>Name<input name="name" required value="${esc(c.name || '')}"></label><label>Description<input name="blurb" value="${esc(c.blurb || '')}"></label>
+    <div class="two"><label>Format<select name="format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${c.format === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Counts<select name="metric">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}" ${c.metric === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+    <div class="three"><label>Goal<input name="target" type="number" min="1" value="${c.target || 10}"></label><label>From<input name="from" type="date" value="${c.from || ''}"></label><label>To<input name="to" type="date" value="${c.to || ''}"></label></div>
+    <label>Prompts or wheel slices, one per line<textarea name="prompts" rows="5">${esc((c.prompts || []).join('\n'))}</textarea></label>
+    <label>Wheel slices come from<select name="src"><option value="custom">The lines above</option><option value="watchlist" ${c.src === 'watchlist' ? 'selected' : ''}>My watchlist</option><option value="genres" ${c.src === 'genres' ? 'selected' : ''}>The lines above (genres)</option></select></label>
+    <div class="row"><button class="btn">Save</button>${c.id ? `<button type="button" class="btn red" data-act="ch-del" data-id="${esc(c.id)}">Delete challenge</button>` : ''}<button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`);
+  $('#cf').onsubmit = e => { e.preventDefault(); const f = e.target, id = c.id || uid();
+    const { id: _x, ...cc } = c; put('challenges', id, { ...cc, name: f.name.value.trim(), blurb: f.blurb.value.trim(), format: f.format.value, metric: f.metric.value, target: Math.max(1, +f.target.value || 1), from: f.from.value, to: f.to.value, prompts: f.prompts.value.split('\n').map(x => x.trim()).filter(Boolean), src: f.src.value, checks: c.checks || {}, spins: c.spins || [] });
+    closeM(); location.hash = 'c-' + id; };
+}
+function wheelItems(c) { if (c.src === 'watchlist') return Object.values(S.list).filter(x => !x.done).map(x => x.title); return c.prompts || []; }
+const WCOL = ['#7a1420', '#c99a3f', '#3d0a1b', '#e48b8f', '#1d3557', '#f2cc8f', '#4a1942', '#d9578f', '#0f3d3e', '#b8862f'];
+function wheelSvg(items, keep) {
+  const n = items.length; if (!n) return '';
+  const pt = (a, r) => [150 + r * Math.sin(a * Math.PI / 180), 150 - r * Math.cos(a * Math.PI / 180)];
+  return `<svg viewBox="0 0 300 300" id="wheel"${keep ? ` style="transition:none;transform:rotate(${rot}deg)"` : ''}><circle cx="150" cy="150" r="148" fill="#c99a3f"/>${items.map((it, i) => { const a0 = i * 360 / n, a1 = (i + 1) * 360 / n, m = (a0 + a1) / 2, [x0, y0] = pt(a0, 140), [x1, y1] = pt(a1, 140), col = WCOL[i % WCOL.length], dark = ['#c99a3f', '#e48b8f', '#f2cc8f', '#b8862f', '#d9578f'].includes(col);
+    const lab = it.length > 18 ? it.slice(0, 17) + '…' : it, flip = m > 180;
+    return `${n === 1 ? `<circle cx="150" cy="150" r="140" fill="${col}"/>` : `<path d="M150 150L${x0.toFixed(2)} ${y0.toFixed(2)}A140 140 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}z" fill="${col}" stroke="#f6d98f" stroke-width="1.5"/>`}<text transform="rotate(${flip ? m + 90 : m - 90} 150 150)" x="${flip ? 110 : 190}" y="154" text-anchor="${flip ? 'end' : 'start'}" font-size="${n > 12 ? 9 : 11}" font-family="Josefin Sans,sans-serif" font-weight="700" fill="${dark ? '#2a0d14' : '#fff3dc'}">${esc(lab)}</text>`; }).join('')}
+  ${Array.from({ length: 24 }, (_, i) => { const [x, y] = pt(i * 15, 144); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#fff3c4"/>`; }).join('')}<circle cx="150" cy="150" r="22" fill="#2a0d14" stroke="#f6d98f" stroke-width="3"/><text x="150" y="155" text-anchor="middle" font-family="Limelight,serif" font-size="13" fill="#f6d98f">SPIN</text></svg>`;
+}
+let rot = 0;
+function spinWheel(items, done) {
+  const w = $('#wheel'); if (!w || !items.length) return toast('Add some slices to the wheel first.');
+  const i = Math.floor(Math.random() * items.length), seg = 360 / items.length, target = 360 - (i * seg + seg * (.2 + Math.random() * .6));
+  rot += 360 * 6 + ((target - rot % 360) + 360) % 360; w.style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => done(items[i]), 4300);
+}
+function renderCh() {
+  const c = chs().find(c => c.id === V.arg), box = $('#v-ch');
+  if (!c) { box.innerHTML = `<p style="margin-top:20px"><a href="#challenges">‹ All challenges</a></p><div class="empty">This challenge isn’t here anymore.</div>`; return; }
+  const [p, t] = chProgress(c), left = Math.max(0, t - p), pct = t ? Math.min(100, p / t * 100) : 0;
+  let body = '';
+  if (c.format === 'list') body = `<div class="plist">${(c.prompts || []).map((pr, i) => `<label><input type="checkbox" data-act="ck" data-i="${i}" ${c.checks?.[i] ? 'checked' : ''}><span>${esc(pr)}</span><input data-act="ckt" data-i="${i}" placeholder="What did you watch?" value="${esc(c.notes?.[i] || '')}"></label>`).join('')}</div>`;
+  else if (c.format === 'countdown') body = `<div class="pop"><div><div class="big">${left}</div><p class="sub">${left ? 'to go' : 'That’s a wrap! Challenge complete.'}</p></div><div class="grow"><div class="bar"><i style="width:${pct}%"></i></div><p class="sub">${p} of ${t} ${esc(METRICS[c.metric].toLowerCase())}</p></div></div>`;
+  else if (c.format === 'reel') body = `<div class="pop"><svg viewBox="0 0 120 150" width="170" aria-hidden="true"><defs><clipPath id="bk"><path d="M18 30h84l-12 112H30z"/></clipPath></defs><g clip-path="url(#bk)"><rect x="0" y="0" width="120" height="150" fill="rgba(0,0,0,.25)"/><g transform="translate(0 ${142 - 112 * pct / 100})">${Array.from({ length: 30 }, (_, i) => `<circle cx="${18 + (i * 37) % 84}" cy="${(i * 13) % 26 + 6}" r="9" fill="#fff6dc" stroke="#e9c56c"/>`).join('')}<rect x="0" y="22" width="120" height="140" fill="#fbe7b0"/></g></g><path d="M18 30h84l-12 112H30z" fill="none" stroke="#c9343f" stroke-width="3"/>${[0, 1, 2, 3].map(i => `<path d="M${30 + i * 20} 30l${-3 + i * 2} 112" stroke="#c9343f" stroke-width="7" opacity=".55"/>`).join('')}</svg><div class="grow"><div class="big" style="font-size:72px">${p}<small style="font-size:32px;color:var(--soft)"> / ${t}</small></div><p class="sub">${esc(METRICS[c.metric])}. ${left ? left + ' more to fill the bucket.' : 'The bucket is full!'}</p></div></div>`;
+  else if (c.format === 'stamps') body = `<div class="stubs">${Array.from({ length: t }, (_, i) => `<div class="stub${i < p ? ' on' : ''}">${i < p ? 'ADMIT ONE' : i + 1}</div>`).join('')}</div><p class="sub" style="margin-top:10px">${Math.min(p, t)} of ${t} stubs collected.</p>`;
+  else if (c.format === 'ladder') body = `<div class="rungs">${[1, .75, .5, .25].map(f => { const k = Math.ceil(t * f); return `<div class="rung${p >= k ? ' on' : ''}"><span>${f === 1 ? 'Top of the bill' : f === .75 ? 'Leading role' : f === .5 ? 'Supporting role' : 'Walk-on part'}</span><b>${k}</b></div>`; }).join('')}</div><p class="sub" style="margin-top:10px">${p} so far.</p>`;
+  else if (c.format === 'streak') body = `<div class="pop"><div><div class="big">${p}</div><p class="sub">best run of watch days${c.from ? ' in this window' : ''}</p></div><div class="grow"><div class="bar"><i style="width:${pct}%"></i></div><p class="sub">Goal: ${t} days in a row. Current streak: ${streak()}.</p></div></div>`;
+  else if (c.format === 'wheel') { const items = wheelItems(c); body = `${items.length ? `<div class="wheelwrap"><div class="ptr"></div>${wheelSvg(items, V.spunOn === c.id)}</div><div class="row" style="justify-content:center"><button class="btn" data-act="cspin">Spin</button></div>` : `<div class="empty">${c.src === 'watchlist' ? 'Your watchlist is empty. Add a few titles first.' : 'Add slices by editing the challenge.'}</div>`}<div id="spinres" class="sub" style="text-align:center;font-size:18px;margin-top:10px">${V.spunOn === c.id && V.lastPick ? `The wheel says: <b style="color:var(--gold2)">${esc(V.lastPick)}</b>` : ''}</div>
+    ${(c.spins || []).length ? `<h3 style="margin-top:18px;font-size:18px;color:var(--gold2)">Your spins</h3><div class="plist">${c.spins.map((s, i) => `<label style="grid-template-columns:auto 1fr auto"><input type="checkbox" data-act="spin-done" data-i="${i}" ${s.done ? 'checked' : ''}><span>${esc(s.pick)} <small style="color:var(--soft)">${nice(s.date)}</small></span><button type="button" class="x" data-act="spin-del" data-i="${i}">✕</button></label>`).join('')}</div>` : ''}`; }
+  box.innerHTML = `<p style="margin-top:20px"><a href="#challenges">‹ All challenges</a></p><div class="card"><span class="pill">${esc(FORMATS[c.format])}</span><h2 style="font-size:32px;margin-top:8px">${esc(c.name)}</h2><p class="sub">${esc(c.blurb || '')}${c.from || c.to ? ` · ${c.from ? nice(c.from) : 'any time'} to ${c.to ? nice(c.to) : 'whenever'}` : ''}</p>${body}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="ch-edit">Edit challenge</button></div></div>`;
+}
+
+/* ---------- modal + forms ---------- */
+function confirmM(msg, yes) { openM(`<h2>Are you sure?</h2><p>${esc(msg)}</p><div class="row"><button class="btn red" id="cyes">Yes, delete</button><button class="btn ghost" data-act="close">Cancel</button></div>`); $('#cyes').onclick = () => { closeM(); yes(); }; }
+function openM(h) { $('#mb').innerHTML = h; $('#ov').classList.add('on'); setTimeout(() => $('#mb input,#mb select')?.focus(), 30); }
+function closeM() { $('#ov').classList.remove('on'); $('#mb').innerHTML = ''; }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeM(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+function entryForm(e = {}) {
+  const groups = [...new Set(starList().map(g => g.name))];
+  openM(`<h2>${e.id ? 'Edit this watch' : 'Log a watch'}</h2><form class="fld" id="ef"><datalist id="gl">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+    <label>Title<input name="title" required value="${esc(e.title || '')}" placeholder="Movie or show"></label>
+    <div class="two"><label>Type<select name="type"><option value="movie" ${e.type !== 'show' ? 'selected' : ''}>Movie</option><option value="show" ${e.type === 'show' ? 'selected' : ''}>Show</option></select></label><label>Season (shows)<input name="season" value="${esc(e.season || '')}" placeholder="Season 1"></label></div>
+    <label>Star on the walk (franchise or show)<input name="group" list="gl" value="${esc(e.group || '')}" placeholder="Leave blank to give it its own star"></label>
+    <div class="three"><label>Date watched<input name="date" type="date" value="${esc(e.date ?? today())}"></label><label>Rating (0–5)<input name="rating" type="number" min="0" max="5" step=".25" value="${e.rating || ''}"></label><label>Minutes<input name="mins" type="number" min="0" value="${e.mins || ''}" placeholder="optional"></label></div>
+    <div class="three"><label>Genre<input name="genre" value="${esc(e.genre || '')}" placeholder="rom-com"></label><label>Where<input name="where" value="${esc(e.where || '')}" placeholder="Netflix, theater"></label><label>Year<input name="year" value="${esc(e.year || '')}"></label></div>
+    <label>Notes<textarea name="notes" rows="2">${esc(e.notes || '')}</textarea></label>
+    <div class="row"><label class="row" style="text-transform:none"><input type="checkbox" name="rewatch" ${e.rewatch ? 'checked' : ''}> Rewatch</label><label class="row" style="text-transform:none"><input type="checkbox" name="fav" ${e.fav ? 'checked' : ''}> Favorite</label></div>
+    <div class="row"><button class="btn">Save</button>${e.id ? `<button type="button" class="btn red" data-act="del-entry" data-id="${esc(e.id)}">Delete</button>` : ''}<button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`);
+  $('#ef').onsubmit = ev => { ev.preventDefault(); const f = ev.target, id = e.id || uid(), isNew = !e.id, nameBefore = starList().map(g => g.id);
+    const d = { title: f.title.value.trim(), type: f.type.value, season: f.season.value.trim(), group: f.group.value.trim(), date: f.date.value, rating: Math.max(0, Math.min(5, +f.rating.value || 0)), mins: +f.mins.value || 0, genre: f.genre.value.trim(), where: f.where.value.trim(), year: f.year.value.trim(), notes: f.notes.value.trim(), rewatch: f.rewatch.checked, fav: f.fav.checked, added: e.added || today() };
+    put('log', id, d); closeM(); const sid = slug(d.group || d.title); toast(isNew && !nameBefore.includes(sid) ? `A new star for ${d.group || d.title} is on the walk!` : 'Saved.'); };
+}
+
+/* ---------- Letterboxd import ---------- */
+function parseCSV(t) { const rows = []; let r = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ',') { r.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(f); rows.push(r); r = []; f = ''; } else f += c; } if (f || r.length) { r.push(f); rows.push(r); } return rows.filter(r => r.some(x => x.trim())); }
+async function importCSV(text) {
+  const rows = parseCSV(text); if (rows.length < 2) return 'That file looks empty.';
+  const h = rows[0].map(x => x.trim().toLowerCase()), col = (...ns) => ns.map(n => h.indexOf(n)).find(i => i >= 0) ?? -1;
+  const iT = col('name', 'title'), iY = col('year'), iR = col('rating', 'my rating'), iD = col('watched date', 'date watched', 'date'), iW = col('rewatch'), iK = col('type');
+  if (iT < 0) return 'I couldn’t find a Name or Title column. Use diary.csv, watched.csv or ratings.csv from your Letterboxd export.';
+  const have = new Map(entries().map(e => [normT(e.title) + '|' + (e.type || 'movie'), e]));
+  let added = 0, upd = 0;
+  for (const r of rows.slice(1)) {
+    const title = (r[iT] || '').trim(); if (!title) continue;
+    const type = iK >= 0 && /show|tv|series/i.test(r[iK]) ? 'show' : 'movie', k = normT(title) + '|' + type, rating = iR >= 0 ? Math.min(5, +r[iR] || 0) : 0, date = iD >= 0 ? (r[iD] || '').trim().replace(/\//g, '-').slice(0, 10) : '';
+    const ex = have.get(k);
+    if (ex) { const ch = {}; if (rating && ex.rating !== rating) ch.rating = rating; if (date && !ex.date) ch.date = date; if (Object.keys(ch).length) { const { id, ...rest } = ex; await put('log', id, { ...rest, ...ch }); Object.assign(ex, ch); upd++; } }
+    else { const d = { title, type, year: iY >= 0 ? (r[iY] || '').trim() : '', rating, date, rewatch: iW >= 0 && /yes|true/i.test(r[iW]), group: '', season: '', genre: '', where: '', notes: '', mins: 0, added: today() }; const id = uid(); await put('log', id, d); have.set(k, { id, ...d }); added++; }
+  }
+  return `${added} new title${added === 1 ? '' : 's'} added, ${upd} updated.`;
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'go') location.hash = b.dataset.h;
+  else if (a === 'close') closeM();
+  else if (a === 'add') entryForm({ group: b.dataset.g || '', type: b.dataset.k || 'movie' });
+  else if (a === 'edit') entryForm({ id, ...S.log[id] });
+  else if (a === 'del-entry') { confirmM('Delete this watch from your log?', () => { del('log', id); closeM(); }) }
+  else if (a === 'rate') { const e = S.log[id], v = +b.dataset.v; put('log', id, { ...e, rating: Math.round(e.rating || 0) === v ? 0 : v }); }
+  else if (a === 'star-edit') { const m = S.stars[id] || {}; openM(`<h2>Restyle star</h2><form class="fld" id="sf"><label>Tagline<input name="tag" value="${esc(m.tag || '')}" placeholder="Best franchise ever"></label><label>Star color<select name="color">${[['', 'Classic coral'], ['#f3a3c3', 'Pink carpet'], ['#e2b65a', 'Gold'], ['#c9343f', 'Red velvet'], ['#9fb7e8', 'Silver screen blue'], ['#b9a2e6', 'Lavender']].map(([v, n]) => `<option value="${v}" ${m.color === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><div class="row"><button class="btn">Save</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`); $('#sf').onsubmit = e => { e.preventDefault(); put('stars', id, { tag: e.target.tag.value.trim(), color: e.target.color.value }); closeM(); }; }
+  else if (a === 'tick') { const x = S.list[id]; put('list', id, { ...x, done: b.checked }); if (b.checked) { entryForm({ title: x.title, type: x.kind }); } }
+  else if (a === 'unlist') del('list', id);
+  else if (a === 'sel') { const k = b.dataset.k, v = b.dataset.v; if (Array.isArray(V.sel[k])) V.sel[k] = V.sel[k].includes(v) ? V.sel[k].filter(x => x !== v) : [...V.sel[k], v]; else V.sel[k] = V.sel[k] === v ? '' : v; renderDiscover(); }
+  else if (a === 'sug-next') { V.sugSkip.push(b.dataset.t); renderDiscover(); }
+  else if (a === 'sug-reset') { V.sugSkip = []; renderDiscover(); }
+  else if (a === 'sug-list') { put('list', uid(), { title: b.dataset.t, kind: b.dataset.k, month: today().slice(0, 7), done: false }); toast('Added to this month’s watchlist.'); }
+  else if (a === 'sug-log') entryForm({ title: b.dataset.t, type: b.dataset.k, year: b.dataset.y, genre: b.dataset.g });
+  else if (a === 'rel-remind') { const r = releases().find(r => r.id === id); const { id: _, seed, ...rest } = r; put('releases', id, { ...rest, remind: !r.remind, seen: false }); toast(r.remind ? 'Reminder off.' : 'Reminder on. A banner shows up the week it comes out.'); }
+  else if (a === 'rel-seen') { const r = releases().find(r => r.id === id); const { id: _, seed, ...rest } = r; put('releases', id, { ...rest, seen: true }); }
+  else if (a === 'rel-hide') { const r = releases().find(r => r.id === id); if (r.seed) { const { id: _, seed, ...rest } = r; put('releases', id, { ...rest, hidden: true }); } else del('releases', id); }
+  else if (a === 'rel-list') { const r = releases().find(r => r.id === id); put('list', uid(), { title: r.title, kind: r.kind, month: r.date.slice(0, 7), done: false }); toast(`Added to your ${nice(r.date.slice(0, 7))} watchlist.`); }
+  else if (a === 'tpl') { const t = TPL[+b.dataset.i], cid = uid(); await put('challenges', cid, { ...t, checks: {}, spins: [] }); location.hash = 'c-' + cid; toast('Challenge added.'); }
+  else if (a === 'ch-new') chForm({ format: 'countdown', metric: 'titles' });
+  else if (a === 'ch-edit') chForm({ id: V.arg, ...S.challenges[V.arg] });
+  else if (a === 'ch-del') { confirmM('Delete this challenge?', () => { del('challenges', id); closeM(); location.hash = 'challenges'; }) }
+  else if (a === 'cspin') { const c = S.challenges[V.arg], items = wheelItems(c); b.disabled = true; if (V.spunOn !== V.arg) rot = 0; spinWheel(items, pick => { V.spunOn = V.arg; V.lastPick = pick; $('#spinres').innerHTML = `The wheel says: <b style="color:var(--gold2)">${esc(pick)}</b>`; put('challenges', V.arg, { ...c, spins: [...(c.spins || []), { pick, date: today(), done: false }] }); }); }
+  else if (a === 'spin-done' || a === 'spin-del') { const c = S.challenges[V.arg], sp = [...(c.spins || [])], i = +b.dataset.i; if (a === 'spin-del') sp.splice(i, 1); else sp[i] = { ...sp[i], done: b.checked }; put('challenges', V.arg, { ...c, spins: sp }); }
+  else if (a === 'ck') { const c = S.challenges[V.arg]; put('challenges', V.arg, { ...c, checks: { ...(c.checks || {}), [b.dataset.i]: b.checked } }); }
+  else if (a === 'spin-quick') { const items = Object.values(S.list).filter(x => !x.done).map(x => x.title); if (!items.length) return toast('Your watchlist is empty. Add a few titles first.'); openM(`<h2>Watchlist roulette</h2><div class="wheelwrap"><div class="ptr"></div>${wheelSvg(items)}</div><p id="qres" class="sub" style="text-align:center;font-size:18px"></p><div class="row" style="justify-content:center"><button class="btn" id="qs">Spin</button><button class="btn ghost" data-act="close">Close</button></div>`); rot = 0; $('#qs').onclick = () => spinWheel(items, p => $('#qres').innerHTML = `Tonight you’re watching <b style="color:var(--gold2)">${esc(p)}</b>`); }
+  else if (a === 'import') { openM(`<h2>Import from Letterboxd</h2><p class="sub">On Letterboxd, go to Settings, then Import &amp; Export, then Export Your Data. Unzip it and pick <b>diary.csv</b> (has dates) or <b>ratings.csv</b>. Titles already in your log just get their rating and date filled in, so nothing is counted twice.</p><input type="file" id="csvf" accept=".csv,text/csv"><p id="impmsg" class="sub"></p><div class="row"><button class="btn ghost" data-act="close">Done</button></div>`); $('#csvf').onchange = async e => { const f = e.target.files[0]; if (!f) return; $('#impmsg').textContent = 'Importing…'; $('#impmsg').textContent = await importCSV(await f.text()); }; }
+  else if (a === 'custom') { const s = set(); openM(`<h2>Customize</h2><form class="fld" id="tf"><label>Tracker name<input name="title" value="${esc(s.title)}"></label><label>Look<select name="palette">${Object.entries(PAL).map(([k, p]) => `<option value="${k}" ${s.palette === k ? 'selected' : ''}>${p.n}</option>`).join('')}</select></label><label>Monthly goal<input name="goal" type="number" min="1" value="${s.goal}"></label><div class="row"><button class="btn">Save</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`); $('#tf').onsubmit = e => { e.preventDefault(); const f = e.target; put('settings', 'main', { ...s, title: f.title.value.trim() || 'Marquee', palette: f.palette.value, goal: Math.max(1, +f.goal.value || 1) }); closeM(); }; }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.act === 'ckt') { const c = S.challenges[V.arg]; put('challenges', V.arg, { ...c, notes: { ...(c.notes || {}), [t.dataset.i]: t.value } }); } });
+
+/* ---------- back up / restore ---------- */
+$('#bk-save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = `marquee-backup-${today()}.json`; a.click(); };
+$('#bk-load').onclick = () => $('#bk-file').click();
+$('#bk-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j.log) throw 0; if (!confirm('Replace everything here with this backup?')) return; for (const c of COLS) { for (const id of Object.keys(S[c])) if (!(j[c] || {})[id]) await del(c, id); for (const [id, d] of Object.entries(j[c] || {})) await put(c, id, d); } toast('Backup restored.'); } catch { toast('That file isn’t a Marquee backup.'); } e.target.value = ''; };
+
+/* ---------- start ---------- */
+(async () => {
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) { loadLocal(); route(); return; }
+  $('#bk-save').hidden = $('#bk-load').hidden = true;
+  route();
+  for (const c of COLS) db.collection(c).onSnapshot(snap => { const o = {}; for (const d of snap.docs) if (d.exists) o[d.id] = d.data(); S[c] = o; render(); }, () => note('Your saved list couldn’t be reached right now. Reload to try again.'));
+})();
+})();
+
+</script>
+</body>
+</html>

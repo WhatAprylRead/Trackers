@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Trackers</title>
+<meta name="theme-color" content="#fbeef1">
+<link rel="apple-touch-icon" href="icons/reading-180.png">
+<link rel="icon" href="icons/reading-192.png">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,sans-serif;color:#3a2a35;background:linear-gradient(160deg,#fbeef1,#efe9fb 55%,#e8f3f8)}
+main{max-width:720px;margin:0 auto;padding:36px 18px 60px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+.sub{color:#7a6672;margin:0 0 24px}
+.apps{display:grid;gap:14px}
+.app{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;padding:16px;border-radius:20px;background:#fff;text-decoration:none;color:inherit;box-shadow:0 10px 26px rgba(120,80,110,.12)}
+.app img{width:72px;height:72px;border-radius:18px}
+.app b{font-size:19px;display:block}.app span{color:#7a6672;font-size:15px}
+.how{margin-top:28px;padding:18px;border-radius:18px;background:rgba(255,255,255,.7)}
+.how h2{font-size:19px;margin:0 0 8px}.how ol{margin:0;padding-left:22px}.how li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>My Trackers</h1>
+  <p class="sub">Books, movies and shows, and workouts. Everything you add stays on this phone.</p>
+  <div class="apps">
+    <a class="app" href="reading.html"><img src="icons/reading-180.png" alt=""><div><b>Reading Worlds</b><span>Books, author worlds, TBR and challenges</span></div></a>
+    <a class="app" href="marquee.html"><img src="icons/marquee-180.png" alt=""><div><b>Marquee</b><span>Movies and shows, watchlist and premieres</span></div></a>
+    <a class="app" href="training.html"><img src="icons/training-180.png" alt=""><div><b>Training Log</b><span>Workouts, PRs, goals and meal prep</span></div></a>
+  </div>
+  <div class="how"><h2>Put one on your Home Screen</h2>
+    <ol><li>Open the app from this page in Safari.</li><li>Tap Share, then <b>Add to Home Screen</b>.</li><li>Do it once for each app you want. After the first visit, they open even without internet.</li><li>Every so often, tap <b>Back up</b> inside each app and save the file to Files, so you never lose your data.</li></ol></div>
+</main>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
